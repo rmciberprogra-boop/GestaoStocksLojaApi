@@ -1,1354 +1,1192 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Liliana & Rui Atelier — Loja & Gestão</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        atelier: {
-                            bg: '#faf8f5',
-                            ink: '#18181b'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liliana e Rui Atelier — Loja &amp; Gestão de Stocks</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --primary: #1e293b;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --info: #2563eb;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.3px;
+    }
+
+    .auth-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #334155;
+      color: #f8fafc;
+    }
+
+    .badge-admin { background: #7c3aed; }
+    .badge-func { background: #0284c7; }
+    .badge-cliente { background: #059669; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+    .badge-info { background: #dbeafe; color: #1e40af; }
+
+    nav.tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    nav.tabs button {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 0.85rem 1rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    nav.tabs button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      margin-bottom: 1.25rem;
+    }
+
+    .card h2, .card h3 {
+      margin-top: 0;
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      color: #334155;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    input[type="checkbox"] {
+      width: auto;
+      margin-right: 0.4rem;
+    }
+
+    button.btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.55rem 0.95rem;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button.btn:hover { background: var(--accent-hover); }
+    button.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.btn-secondary { background: #475569; }
+    button.btn-secondary:hover { background: #334155; }
+    button.btn-danger { background: var(--danger); }
+    button.btn-danger:hover { background: #b91c1c; }
+    button.btn-info { background: var(--info); }
+    button.btn-info:hover { background: #1d4ed8; }
+    button.btn-sm { padding: 0.35rem 0.65rem; font-size: 0.8rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.65rem;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .alert.show { display: block; }
+    .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .actions-cell { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  </style>
 </head>
-<body class="min-h-screen bg-atelier-bg text-atelier-ink antialiased selection:bg-amber-200 selection:text-slate-900">
+<body>
 
-    <!-- Cabeçalho Principal -->
-    <header class="bg-slate-950 text-white border-b border-amber-500/20 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <!-- Marca do Atelier -->
-            <div class="flex items-center gap-4">
-                <img src="/img/fundo-atelier.jpg"
-                     alt="Liliana & Rui Atelier"
-                     class="w-14 h-14 rounded-full object-cover ring-2 ring-amber-400/80 shadow-md bg-amber-50 shrink-0">
-                <div>
-                    <div class="flex items-center gap-2.5">
-                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                            Liliana &amp; Rui <span class="text-amber-400 font-semibold">Atelier</span>
-                        </h1>
-                        <span id="badgePerfil" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-400/15 text-amber-300 border border-amber-400/30">
-                            Loja Online
-                        </span>
-                    </div>
-                    <p id="subtituloHeader" class="text-xs sm:text-sm text-slate-400 mt-0.5">
-                        Artigos Personalizados • Sublimação, Corte a Laser &amp; Lembranças
-                    </p>
-                </div>
-            </div>
+<header>
+  <h1>Liliana e Rui Atelier — Loja &amp; Gestão de Stocks</h1>
+  <div class="auth-bar">
+    <span id="userStatus" class="badge">Visitante (Catálogo Público)</span>
+    <button id="btnAbrirLogin" class="btn btn-sm" onclick="mudarTab('tab-conta')">Entrar / Registar</button>
+    <button id="btnLogout" class="btn btn-sm btn-danger hidden" onclick="terminarSessao()">Sair</button>
+  </div>
+</header>
 
-            <!-- Ações de Topo (Visíveis conforme o perfil) -->
-            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-                <!-- Botão Registar Cliente (apenas Público) -->
-                <button id="btnAbrirRegistoCliente" onclick="abrirModalRegisto()"
-                        class="only-public inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2 rounded-xl transition shadow-sm">
-                    Criar Conta Cliente
-                </button>
+<nav class="tabs">
+  <button class="active" data-tab="tab-loja" onclick="mudarTab('tab-loja')">Loja Online &amp; Encomendas</button>
+  <button data-tab="tab-conta" onclick="mudarTab('tab-conta')">Conta / Login</button>
+  <button id="navEquipa" class="hidden" data-tab="tab-equipa" onclick="mudarTab('tab-equipa')">Operações Equipa (Encomendas &amp; Balcão)</button>
+  <button id="navAdmin" class="hidden" data-tab="tab-admin" onclick="mudarTab('tab-admin')">Administração &amp; Relatórios</button>
+</nav>
 
-                <!-- Exportações CSV (Admin) -->
-                <button onclick="descarregarCsv('/api/Exportacao/produtos-csv', 'inventario_produtos.csv')"
-                        class="role-admin hidden bg-slate-900 hover:bg-slate-800 text-slate-200 px-3.5 py-2 rounded-xl border border-slate-700/80 transition font-medium">
-                    Inventário CSV
-                </button>
-                <button onclick="descarregarCsv('/api/Exportacao/historico-csv', 'historico_movimentos.csv')"
-                        class="role-admin hidden bg-slate-900 hover:bg-slate-800 text-slate-200 px-3.5 py-2 rounded-xl border border-slate-700/80 transition font-medium">
-                    Histórico CSV
-                </button>
-                <button onclick="descarregarCsv('/api/Exportacao/encomendas-csv', 'encomendas_loja.csv')"
-                        class="role-admin hidden bg-slate-900 hover:bg-slate-800 text-slate-200 px-3.5 py-2 rounded-xl border border-slate-700/80 transition font-medium">
-                    Encomendas CSV
-                </button>
-                <a href="/swagger" target="_blank"
-                   class="role-admin hidden bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2 rounded-xl shadow-sm transition">
-                    Swagger API
-                </a>
-            </div>
+<main>
+  <div id="globalAlert" class="alert"></div>
+
+  <!-- ================= SECÇÃO 1: LOJA ONLINE ================= -->
+  <section id="tab-loja" class="section active">
+    <div class="card">
+      <h2>Catálogo de Produtos</h2>
+      <div class="form-row">
+        <div>
+          <label for="filtroPesquisaLoja">Pesquisar artigo ou referência</label>
+          <input type="text" id="filtroPesquisaLoja" placeholder="Ex: Caneca, Porta-chaves, MDF..." oninput="carregarProdutos()" />
         </div>
-
-        <!-- Barra de Autenticação -->
-        <div class="bg-slate-900/95 border-t border-slate-800">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <div id="estadoSessao" class="flex items-center gap-2 text-slate-300">
-                    <span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span>Visitante — explore o catálogo ou inicie sessão para encomendar.</span>
-                </div>
-
-                <form id="formLogin" class="flex flex-wrap items-center gap-2">
-                    <input type="email" id="loginEmail" placeholder="Email" required
-                           class="bg-slate-950 text-white placeholder-slate-500 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-lg px-3 py-1.5 text-xs w-44 sm:w-52">
-                    <input type="password" id="loginPassword" placeholder="Password" required
-                           class="bg-slate-950 text-white placeholder-slate-500 border border-slate-700 focus:border-amber-400 focus:outline-none rounded-lg px-3 py-1.5 text-xs w-36 sm:w-44">
-                    <button type="submit"
-                            class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3.5 py-1.5 rounded-lg transition">
-                        Entrar
-                    </button>
-                    <button type="button" id="btnLogout" onclick="terminarSessao()"
-                            class="hidden bg-rose-600 hover:bg-rose-500 text-white font-semibold px-3.5 py-1.5 rounded-lg transition">
-                        Sair
-                    </button>
-                </form>
-            </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn btn-secondary" onclick="carregarProdutos()">Atualizar Catálogo</button>
         </div>
-    </header>
-
-    <!-- Conteúdo Principal -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-
-        <!-- Banner de Feedback -->
-        <div id="alerta" class="hidden p-4 rounded-2xl text-sm font-medium border shadow-sm"></div>
-
-        <!-- KPIs de Gestão (Apenas Funcionária e Admin) -->
-        <section id="secaoKpis" class="role-staff hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
-            <div class="bg-white rounded-2xl p-5 border border-stone-200/90 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-stone-500">Artigos no Catálogo</span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-slate-900"></span>
-                </div>
-                <p id="statTotalProdutos" class="text-3xl font-bold text-slate-900 tabular-nums mt-2">0</p>
-                <p class="text-xs text-stone-400 mt-1">Referências ativas</p>
-            </div>
-
-            <div class="bg-white rounded-2xl p-5 border border-stone-200/90 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-stone-500">Alertas de Stock Baixo</span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                </div>
-                <p id="statStockBaixo" class="text-3xl font-bold text-amber-600 tabular-nums mt-2">0</p>
-                <p class="text-xs text-stone-400 mt-1">Stock igual ou abaixo do mínimo</p>
-            </div>
-
-            <div class="bg-white rounded-2xl p-5 border border-stone-200/90 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-stone-500">Encomendas Online</span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
-                </div>
-                <p id="statEncomendas" class="text-3xl font-bold text-indigo-600 tabular-nums mt-2">0</p>
-                <p class="text-xs text-stone-400 mt-1">Reservas MB WAY (50% / 48h)</p>
-            </div>
-
-            <div class="role-admin hidden bg-white rounded-2xl p-5 border border-stone-200/90 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-stone-500">Movimentos Registados</span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
-                </div>
-                <p id="statMovimentos" class="text-3xl font-bold text-emerald-700 tabular-nums mt-2">0</p>
-                <p class="text-xs text-stone-400 mt-1">Vendas, reposições e encomendas</p>
-            </div>
-        </section>
-
-        <!-- Barra de Navegação por Separadores -->
-        <nav aria-label="Secções" class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-stone-200/90 shadow-sm">
-            <!-- Público & Cliente -->
-            <button onclick="mudarTab('catalogo')" id="btn-catalogo"
-                    class="tab-btn role-public role-cliente px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-950 text-white transition">
-                Catálogo &amp; Categorias
-            </button>
-
-            <!-- Apenas Cliente -->
-            <button onclick="mudarTab('minhas-encomendas')" id="btn-minhas-encomendas"
-                    class="tab-btn role-cliente hidden px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 hover:bg-stone-100 transition">
-                Encomendar &amp; Estado
-            </button>
-
-            <!-- Funcionária & Admin -->
-            <button onclick="mudarTab('operacoes')" id="btn-operacoes"
-                    class="tab-btn role-staff hidden px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 hover:bg-stone-100 transition">
-                Operações &amp; Inventário
-            </button>
-            <button onclick="mudarTab('encomendas')" id="btn-encomendas"
-                    class="tab-btn role-staff hidden px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 hover:bg-stone-100 transition">
-                Encomendas Online (Equipa)
-            </button>
-
-            <!-- Apenas Admin -->
-            <button onclick="mudarTab('produtos')" id="btn-produtos"
-                    class="tab-btn role-admin hidden px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 hover:bg-stone-100 transition">
-                Produtos &amp; Preços
-            </button>
-
-            <!-- Funcionária (só clientes) & Admin (tudo) -->
-            <button onclick="mudarTab('entidades')" id="btn-entidades"
-                    class="tab-btn role-staff hidden px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 hover:bg-stone-100 transition">
-                Clientes &amp; Entidades
-            </button>
-        </nav>
-
-        <!-- ========================================================= -->
-        <!-- TAB PÚBLICA / CLIENTE: CATÁLOGO E CATEGORIAS              -->
-        <!-- ========================================================= -->
-        <div id="tab-catalogo" class="tab-content space-y-6">
-            <!-- Filtro por Categorias e Pesquisa -->
-            <section class="bg-white p-5 rounded-2xl border border-stone-200/90 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div id="listaCategoriasPills" class="flex flex-wrap gap-2"></div>
-                <div class="flex items-center gap-2">
-                    <input type="text" id="pesquisaCatalogo" oninput="renderizarCatalogoPublico()"
-                           placeholder="Pesquisar artigo ou referência..."
-                           class="w-full md:w-64 rounded-xl border border-stone-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
-                </div>
-            </section>
-
-            <!-- Grelha de Artigos Públicos (Sem custos de aquisição, grosso ou margens) -->
-            <section id="grelhaCatalogoPublico" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></section>
-
-            <!-- Convite ao Registo para Visitantes -->
-            <section class="only-public bg-white p-6 rounded-2xl border border-amber-200/90 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-base font-bold text-slate-900">Pretende encomendar online com personalização?</h2>
-                    <p class="text-xs text-stone-600 mt-0.5">
-                        Crie a sua conta de cliente para fazer encomendas, calcular portes CTT e acompanhar o pagamento do sinal MB WAY (50%).
-                    </p>
-                </div>
-                <button onclick="abrirModalRegisto()"
-                        class="shrink-0 bg-slate-950 hover:bg-slate-800 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition">
-                    Registar como Cliente
-                </button>
-            </section>
-        </div>
-
-        <!-- ========================================================= -->
-        <!-- TAB CLIENTE: NOVA ENCOMENDA ONLINE & CONSULTA DE ESTADO   -->
-        <!-- ========================================================= -->
-        <div id="tab-minhas-encomendas" class="tab-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Submeter Encomenda Online -->
-            <div class="bg-white p-6 rounded-2xl border border-stone-200/90 shadow-sm">
-                <h2 class="text-lg font-bold text-slate-900 mb-1">Nova Encomenda Online</h2>
-                <p class="text-xs text-stone-500 mb-4">
-                    Artigos personalizados têm acréscimo de +20%. Sinal de 50% por MB WAY válido por 48h.
-                </p>
-                <form id="formEncomendaCliente" class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Nome Completo</label>
-                            <input type="text" id="encNomeCliente" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Telemóvel MB WAY</label>
-                            <input type="tel" id="encTelemovel" placeholder="912345678" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Email</label>
-                            <input type="email" id="encEmailCliente" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Código Postal</label>
-                            <input type="text" id="encCodigoPostal" placeholder="4470-000" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1.5">Morada de Envio (CTT)</label>
-                        <input type="text" id="encMorada" placeholder="Rua, número, andar, localidade" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                    </div>
-
-                    <div class="border-t border-stone-200 pt-4 space-y-3">
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div class="sm:col-span-2">
-                                <label class="block text-xs font-semibold text-stone-600 mb-1.5">Artigo</label>
-                                <select id="encProdutoId" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"></select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-stone-600 mb-1.5">Quantidade</label>
-                                <input type="number" id="encQuantidade" min="1" value="1" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums">
-                            </div>
-                        </div>
-                        <label class="flex items-center gap-2 text-sm text-stone-700">
-                            <input type="checkbox" id="encPersonalizado" checked class="rounded border-stone-300 text-amber-600">
-                            <span>Quero personalizar este artigo (+20% sobre o preço base)</span>
-                        </label>
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Texto / Notas de Personalização</label>
-                            <input type="text" id="encTextoPersonalizacao" placeholder="Ex.: Nome a gravar, tema, cor..." class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                        </div>
-                    </div>
-
-                    <button type="submit" class="w-full bg-slate-950 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm transition shadow-sm">
-                        Submeter Encomenda &amp; Calcular Sinal MB WAY
-                    </button>
-                </form>
-
-                <div id="resumoNovaEncomenda" class="hidden mt-4 p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1.5"></div>
-            </div>
-
-            <!-- Consultar Estado da Encomenda -->
-            <div class="bg-white p-6 rounded-2xl border border-stone-200/90 shadow-sm space-y-4">
-                <div>
-                    <h2 class="text-lg font-bold text-slate-900 mb-1">Consultar &amp; Confirmar Sinal MB WAY</h2>
-                    <p class="text-xs text-stone-500">
-                        Introduza o código (GUID) da sua encomenda para acompanhar o estado ou assinalar o pagamento do sinal.
-                    </p>
-                </div>
-                <form id="formConsultarEncomenda" class="flex flex-col sm:flex-row gap-2">
-                    <input type="text" id="consultaEncomendaId" placeholder="ID da encomenda (ex: 3fa85f64-5717-...)" required
-                           class="flex-1 rounded-xl border border-stone-300 px-3 py-2 text-sm font-mono">
-                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-4 py-2 rounded-xl text-sm transition">
-                        Consultar
-                    </button>
-                </form>
-                <div id="resultadoConsultaEncomenda" class="hidden p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm space-y-2"></div>
-            </div>
-        </div>
-
-        <!-- ========================================================= -->
-        <!-- TAB FUNCIONÁRIA & ADMIN: OPERAÇÕES E INVENTÁRIO           -->
-        <!-- ========================================================= -->
-        <div id="tab-operacoes" class="tab-content hidden space-y-6">
-            <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Registar Venda -->
-                <div class="bg-white p-6 rounded-2xl border border-stone-200/90 shadow-sm">
-                    <h2 class="text-lg font-bold text-slate-900 mb-1">Registar Venda em Loja</h2>
-                    <p class="text-xs text-stone-500 mb-4">Abate stock automaticamente e aplica preço de retalho ou grosso.</p>
-                    <form id="formVenda" class="space-y-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-semibold text-stone-600 mb-1.5">Produto</label>
-                                <select id="vendaProdutoId" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"></select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-stone-600 mb-1.5">Canal de Venda</label>
-                                <select id="vendaTipo" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white">
-                                    <option value="Retalho">Retalho</option>
-                                    <option value="Grosso">Grosso (Revendedor)</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-semibold text-stone-600 mb-1.5">Cliente</label>
-                                <select id="vendaClienteId" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"></select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-stone-600 mb-1.5">Quantidade</label>
-                                <input type="number" id="vendaQuantidade" min="1" value="1" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums">
-                            </div>
-                        </div>
-                        <button type="submit" class="w-full bg-slate-950 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm transition">
-                            Confirmar Venda
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Registar Reposição -->
-                <div class="bg-white p-6 rounded-2xl border border-stone-200/90 shadow-sm">
-                    <h2 class="text-lg font-bold text-slate-900 mb-1">Registar Reposição de Stock</h2>
-                    <p class="text-xs text-stone-500 mb-4">Adiciona unidades ao inventário.</p>
-                    <form id="formReposicao" class="space-y-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-semibold text-stone-600 mb-1.5">Produto</label>
-                                <select id="repProdutoId" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"></select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-stone-600 mb-1.5">Fornecedor</label>
-                                <select id="repFornecedorId" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"></select>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-semibold text-stone-600 mb-1.5">Quantidade</label>
-                                <input type="number" id="repQuantidade" min="1" value="10" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums">
-                            </div>
-                            <div class="role-admin hidden">
-                                <label class="block text-xs font-semibold text-stone-600 mb-1.5">Novo Custo Aquisição € (Admin)</label>
-                                <input type="number" id="repCusto" step="0.01" min="0.01" placeholder="Mantém atual" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums">
-                            </div>
-                        </div>
-                        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-semibold py-2.5 rounded-xl text-sm transition">
-                            Registar Entrada de Stock
-                        </button>
-                    </form>
-                </div>
-            </section>
-
-            <!-- Inventário (Colunas de custo/margem visíveis apenas para Admin) -->
-            <section class="bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-stone-200/80 flex items-center justify-between">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-900">Inventário de Produtos</h2>
-                        <p class="text-xs text-stone-500">Custos de aquisição e margens são apresentados apenas ao perfil Administrador.</p>
-                    </div>
-                    <button onclick="carregarDados()" class="text-sm text-emerald-700 hover:text-emerald-800 font-semibold">Atualizar</button>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm">
-                        <thead>
-                            <tr class="bg-stone-50 text-stone-500 border-b border-stone-200/80 text-[11px] uppercase tracking-wider">
-                                <th class="py-3.5 px-4">Ref.</th>
-                                <th class="py-3.5 px-4">Produto</th>
-                                <th class="py-3.5 px-4 text-right">Peso</th>
-                                <th class="py-3.5 px-4 text-center">Personaliz.</th>
-                                <th class="role-admin hidden py-3.5 px-4 text-right">Aquisição</th>
-                                <th class="py-3.5 px-4 text-right">Grosso</th>
-                                <th class="py-3.5 px-4 text-right">Retalho</th>
-                                <th class="role-admin hidden py-3.5 px-4 text-right">Margem Ret.</th>
-                                <th class="py-3.5 px-4 text-center">Stock</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelaProdutos" class="divide-y divide-stone-100 tabular-nums"></tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- Histórico de Movimentos -->
-            <section class="bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-stone-200/80">
-                    <h2 class="text-lg font-bold text-slate-900">Histórico de Movimentos</h2>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm">
-                        <thead>
-                            <tr class="bg-stone-50 text-stone-500 border-b border-stone-200/80 text-[11px] uppercase tracking-wider">
-                                <th class="py-3.5 px-4">Data</th>
-                                <th class="py-3.5 px-4">Tipo</th>
-                                <th class="py-3.5 px-4">Descrição</th>
-                                <th class="py-3.5 px-4">Entidade</th>
-                                <th class="py-3.5 px-4 text-right">Variação</th>
-                                <th class="py-3.5 px-4 text-right">Total</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelaHistorico" class="divide-y divide-stone-100 tabular-nums"></tbody>
-                    </table>
-                </div>
-            </section>
-        </div>
-
-        <!-- ========================================================= -->
-        <!-- TAB FUNCIONÁRIA & ADMIN: ENCOMENDAS ONLINE (EQUIPA)       -->
-        <!-- ========================================================= -->
-        <div id="tab-encomendas" class="tab-content hidden space-y-6">
-            <section class="bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-stone-200/80 flex items-center justify-between">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-900">Gestão de Encomendas Online &amp; Validação MB WAY</h2>
-                        <p class="text-xs text-stone-500">Confirme o recebimento do sinal de 50% para avançar a encomenda para produção.</p>
-                    </div>
-                    <button onclick="carregarDados()" class="text-sm text-emerald-700 hover:text-emerald-800 font-semibold">Atualizar</button>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse text-sm">
-                        <thead>
-                            <tr class="bg-stone-50 text-stone-500 border-b border-stone-200/80 text-[11px] uppercase tracking-wider">
-                                <th class="py-3.5 px-4">Ref.</th>
-                                <th class="py-3.5 px-4">Cliente / MB WAY</th>
-                                <th class="py-3.5 px-4">Estado</th>
-                                <th class="py-3.5 px-4 text-right">Portes CTT</th>
-                                <th class="py-3.5 px-4 text-right">Total</th>
-                                <th class="py-3.5 px-4 text-right">Sinal 50%</th>
-                                <th class="py-3.5 px-4">Expira Em</th>
-                                <th class="py-3.5 px-4 text-center">Ação</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelaEncomendas" class="divide-y divide-stone-100 tabular-nums"></tbody>
-                    </table>
-                </div>
-            </section>
-        </div>
-
-        <!-- ========================================================= -->
-        <!-- TAB APENAS ADMIN: PRODUTOS & PREÇOS                       -->
-        <!-- ========================================================= -->
-        <div id="tab-produtos" class="tab-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Criar Produto -->
-            <div class="bg-white p-6 rounded-2xl border border-stone-200/90 shadow-sm">
-                <h2 class="text-lg font-bold text-slate-900 mb-1">Adicionar Novo Produto</h2>
-                <p class="text-xs text-stone-500 mb-4">Exclusivo Administrador. Define custos, preços, peso e personalização.</p>
-                <form id="formNovoProduto" class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Referência (SKU)</label>
-                            <input type="text" id="prodRef" placeholder="CAN-SUB-01" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm uppercase">
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Nome do Artigo</label>
-                            <input type="text" id="prodNome" placeholder="Caneca Cerâmica Branca 325ml" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Categoria</label>
-                            <select id="prodCategoriaId" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"></select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Fornecedor Habitual</label>
-                            <select id="prodFornecedorId" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"></select>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Aquisição (€)</label>
-                            <input type="number" id="prodAquisicao" step="0.01" min="0.01" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">P. Grosso (€)</label>
-                            <input type="number" id="prodGrosso" step="0.01" min="0.01" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">P. Retalho (€)</label>
-                            <input type="number" id="prodRetalho" step="0.01" min="0.01" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Peso (gramas)</label>
-                            <input type="number" id="prodPeso" min="0" value="300" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Stock Inicial</label>
-                            <input type="number" id="prodStockAtual" min="0" value="10" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Stock Mínimo</label>
-                            <input type="number" id="prodStockMinimo" min="0" value="5" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums">
-                        </div>
-                    </div>
-                    <label class="flex items-center gap-2.5 text-sm text-stone-700 pt-1">
-                        <input type="checkbox" id="prodPermitePersonalizacao" checked class="rounded border-stone-300 text-emerald-700">
-                        <span>Permite personalização (+20% na loja online)</span>
-                    </label>
-                    <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-semibold py-2.5 rounded-xl text-sm transition">
-                        Guardar Produto
-                    </button>
-                </form>
-            </div>
-
-            <!-- Editar Produto -->
-            <div class="bg-white p-6 rounded-2xl border border-stone-200/90 shadow-sm">
-                <h2 class="text-lg font-bold text-slate-900 mb-1">Editar Produto &amp; Preços</h2>
-                <p class="text-xs text-stone-500 mb-4">Exclusivo Administrador.</p>
-                <form id="formEditarProduto" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1.5">Selecionar Produto</label>
-                        <select id="editProdutoId" onchange="preencherCamposEdicao()" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"></select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1.5">Nome do Artigo</label>
-                        <input type="text" id="editNome" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Categoria</label>
-                            <select id="editCategoriaId" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"></select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Fornecedor</label>
-                            <select id="editFornecedorId" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm bg-white"></select>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Aquisição (€)</label>
-                            <input type="number" id="editAquisicao" step="0.01" min="0.01" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">P. Grosso (€)</label>
-                            <input type="number" id="editGrosso" step="0.01" min="0.01" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">P. Retalho (€)</label>
-                            <input type="number" id="editRetalho" step="0.01" min="0.01" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Peso (gramas)</label>
-                            <input type="number" id="editPeso" min="0" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Stock Mínimo</label>
-                            <input type="number" id="editStockMinimo" min="0" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm tabular-nums">
-                        </div>
-                    </div>
-                    <label class="flex items-center gap-2.5 text-sm text-stone-700 pt-1">
-                        <input type="checkbox" id="editPermitePersonalizacao" class="rounded border-stone-300 text-emerald-700">
-                        <span>Permite personalização (+20% na loja online)</span>
-                    </label>
-                    <button type="submit" class="w-full bg-slate-950 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm transition">
-                        Guardar Alterações
-                    </button>
-                </form>
-            </div>
-        </div>
-
-        <!-- ========================================================= -->
-        <!-- TAB ENTIDADES: CLIENTES (EQUIPA) & FORNECEDORES/CAT (ADM) -->
-        <!-- ========================================================= -->
-        <div id="tab-entidades" class="tab-content hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Novo Cliente (Funcionária & Admin) -->
-            <div class="bg-white p-6 rounded-2xl border border-stone-200/90 shadow-sm">
-                <h2 class="text-lg font-bold text-slate-900 mb-1">Novo Cliente (Ficha Loja)</h2>
-                <p class="text-xs text-stone-500 mb-4">Registo de clientes particulares ou revendedores.</p>
-                <form id="formCliente" class="space-y-3">
-                    <input type="text" id="cliNome" placeholder="Nome do Cliente / Empresa" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                    <input type="text" id="cliNif" placeholder="NIF (Opcional)" maxlength="20" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                    <input type="text" id="cliTelefone" placeholder="Telefone" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                    <input type="email" id="cliEmail" placeholder="Email" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                    <label class="flex items-center gap-2 text-sm text-stone-700 pt-1">
-                        <input type="checkbox" id="cliRevendedor" class="rounded border-stone-300 text-emerald-700">
-                        <span>Cliente Revendedor (Preço de Grosso)</span>
-                    </label>
-                    <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-semibold py-2.5 rounded-xl text-sm transition">
-                        Registar Cliente
-                    </button>
-                </form>
-            </div>
-
-            <!-- Novo Fornecedor (Apenas Admin) -->
-            <div class="role-admin hidden bg-white p-6 rounded-2xl border border-stone-200/90 shadow-sm">
-                <h2 class="text-lg font-bold text-slate-900 mb-1">Novo Fornecedor</h2>
-                <p class="text-xs text-stone-500 mb-4">Exclusivo Administrador.</p>
-                <form id="formFornecedor" class="space-y-3">
-                    <input type="text" id="fornNome" placeholder="Nome / Empresa" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                    <input type="text" id="fornNif" placeholder="NIF (Opcional)" maxlength="20" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                    <input type="text" id="fornTelefone" placeholder="Telefone" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                    <input type="email" id="fornEmail" placeholder="Email" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                    <button type="submit" class="w-full bg-slate-950 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm transition">
-                        Registar Fornecedor
-                    </button>
-                </form>
-            </div>
-
-            <!-- Nova Categoria (Apenas Admin) -->
-            <div class="role-admin hidden bg-white p-6 rounded-2xl border border-stone-200/90 shadow-sm">
-                <h2 class="text-lg font-bold text-slate-900 mb-1">Nova Categoria</h2>
-                <p class="text-xs text-stone-500 mb-4">Exclusivo Administrador.</p>
-                <form id="formCategoria" class="space-y-3">
-                    <input type="text" id="catNome" placeholder="Ex: Cerâmica, Têxtil, Madeira" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                    <textarea id="catDescricao" rows="3" placeholder="Descrição dos artigos desta categoria" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"></textarea>
-                    <button type="submit" class="w-full bg-slate-950 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm transition">
-                        Criar Categoria
-                    </button>
-                </form>
-            </div>
-        </div>
-    </main>
-
-    <!-- ========================================================= -->
-    <!-- MODAL DE REGISTO DE CLIENTE (PÚBLICO)                     -->
-    <!-- ========================================================= -->
-    <div id="modalRegistoCliente" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-stone-200 shadow-xl space-y-4">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <img src="/img/fundo-atelier.jpg" alt="" class="w-10 h-10 rounded-full object-cover border border-amber-400">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-900">Criar Conta de Cliente</h2>
-                        <p class="text-xs text-stone-500">Registe-se para fazer e acompanhar encomendas online.</p>
-                    </div>
-                </div>
-                <button onclick="fecharModalRegisto()" class="text-stone-400 hover:text-stone-700 text-lg font-bold px-2">&times;</button>
-            </div>
-
-            <form id="formRegistoCliente" class="space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-stone-600 mb-1">Nome Completo</label>
-                    <input type="text" id="regCliNome" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-stone-600 mb-1">Email</label>
-                    <input type="email" id="regCliEmail" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1">Telemóvel (MB WAY)</label>
-                        <input type="tel" id="regCliTelefone" placeholder="912345678" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-600 mb-1">NIF (Opcional)</label>
-                        <input type="text" id="regCliNif" maxlength="20" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-stone-600 mb-1">Password de Acesso</label>
-                    <input type="password" id="regCliPassword" minlength="6" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm">
-                </div>
-                <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" onclick="fecharModalRegisto()" class="px-4 py-2 rounded-xl text-sm text-stone-600 hover:bg-stone-100">
-                        Cancelar
-                    </button>
-                    <button type="submit" class="bg-slate-950 hover:bg-slate-800 text-white font-semibold px-5 py-2 rounded-xl text-sm transition">
-                        Concluir Registo
-                    </button>
-                </div>
-            </form>
-        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ref.</th>
+              <th>Artigo</th>
+              <th>Categoria</th>
+              <th>Preço Base</th>
+              <th>Personalizável (+20%)</th>
+              <th>Peso</th>
+              <th>Disponibilidade</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyCatalogoLoja"></tbody>
+        </table>
+      </div>
     </div>
 
-    <!-- Rodapé Discreto -->
-    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-stone-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
-        <div class="flex items-center gap-2.5">
-            <img src="/img/fundo-atelier.jpg" alt="" class="w-6 h-6 rounded-full object-cover border border-amber-300">
-            <span>Liliana &amp; Rui Atelier • Artigos Personalizados &amp; Loja Online</span>
+    <div class="grid-2">
+      <!-- Formulário de Encomenda -->
+      <div class="card">
+        <h2>Fazer Encomenda Online (Sinal 50% MB WAY)</h2>
+        <p class="muted">Os artigos personalizados têm acréscimo de 20%. Os portes CTT são calculados automaticamente pelo peso total. O stock fica reservado durante 48 horas.</p>
+        <form id="formEncomenda" onsubmit="submeterEncomenda(event)">
+          <div class="form-row">
+            <div>
+              <label for="encProdutoId">Artigo selecionado *</label>
+              <select id="encProdutoId" required onchange="atualizarEstadoPersonalizacaoForm()"></select>
+            </div>
+            <div>
+              <label for="encQuantidade">Quantidade *</label>
+              <input type="number" id="encQuantidade" min="1" value="1" required />
+            </div>
+          </div>
+
+          <div id="blocoPersonalizacao" style="margin-bottom:0.75rem; padding:0.75rem; background:#f8fafc; border:1px solid var(--border); border-radius:6px;">
+            <label style="display:flex; align-items:center; cursor:pointer;">
+              <input type="checkbox" id="encPersonalizado" onchange="toggleCamposArte()" />
+              <span>Pretendo personalização neste artigo (+20%)</span>
+            </label>
+            <div id="camposArte" class="hidden" style="margin-top:0.65rem;">
+              <div style="margin-bottom:0.5rem;">
+                <label for="encNotasPersonalizacao">Texto / Instruções de gravação ou sublimação</label>
+                <textarea id="encNotasPersonalizacao" rows="2" maxlength="500" placeholder="Ex: Nome 'Leonor', letra cursiva, frente e verso..."></textarea>
+              </div>
+              <div>
+                <label for="encFicheiroArte">Logótipo ou fotografia (JPG, PNG, WEBP, SVG, PDF — máx. 10 MB)</label>
+                <input type="file" id="encFicheiroArte" accept=".jpg,.jpeg,.png,.webp,.svg,.pdf" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label for="encNomeCliente">Nome Completo *</label>
+              <input type="text" id="encNomeCliente" required maxlength="120" />
+            </div>
+            <div>
+              <label for="encTelemovel">Telemóvel MB WAY *</label>
+              <input type="text" id="encTelemovel" required placeholder="912345678" maxlength="20" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label for="encEmail">E-mail *</label>
+              <input type="email" id="encEmail" required maxlength="150" />
+            </div>
+            <div>
+              <label for="encCodigoPostal">Código Postal *</label>
+              <input type="text" id="encCodigoPostal" required placeholder="4470-000" maxlength="10" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:0.75rem;">
+            <label for="encMorada">Morada Completa de Envio *</label>
+            <input type="text" id="encMorada" required maxlength="250" />
+          </div>
+
+          <button type="submit" id="btnSubmeterEncomenda" class="btn">Confirmar Encomenda</button>
+        </form>
+
+        <div id="resumoEncomendaCriada" class="card hidden" style="margin-top:1rem; background:#f0fdf4; border-color:#86efac;"></div>
+      </div>
+
+      <!-- Consultar Estado / Sinalizar MB WAY -->
+      <div class="card">
+        <h2>Acompanhar Encomenda &amp; Confirmar Sinal MB WAY</h2>
+        <p class="muted">Introduz o código (ID) da tua encomenda para consultar o estado ou avisar que já transferiste os 50% por MB WAY.</p>
+        <div class="form-row">
+          <div>
+            <label for="consultaEncomendaId">ID da Encomenda (GUID)</label>
+            <input type="text" id="consultaEncomendaId" placeholder="Ex: 3fa85f64-5717-4562-b3fc-2c963f66afa6" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button class="btn btn-secondary" onclick="consultarEncomendaPorId()">Consultar Estado</button>
+          </div>
         </div>
-        <span>Pagamentos MB WAY • Envios CTT Portugal</span>
-    </footer>
+        <div id="resultadoConsultaEncomenda"></div>
+      </div>
+    </div>
+  </section>
 
-    <script>
-        let listaProdutosCache = [];
-        let listaCategoriasCache = [];
-        let categoriaSelecionada = null;
+  <!-- ================= SECÇÃO 2: CONTA / LOGIN ================= -->
+  <section id="tab-conta" class="section">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Iniciar Sessão (Cliente ou Equipa)</h2>
+        <form onsubmit="fazerLogin(event)">
+          <div style="margin-bottom:0.75rem;">
+            <label for="loginEmail">E-mail</label>
+            <input type="email" id="loginEmail" required />
+          </div>
+          <div style="margin-bottom:0.75rem;">
+            <label for="loginPassword">Palavra-passe</label>
+            <input type="password" id="loginPassword" required />
+          </div>
+          <button type="submit" class="btn">Entrar</button>
+        </form>
+      </div>
 
-        function getToken() {
-            return sessionStorage.getItem('jwt_token') || '';
-        }
+      <div class="card">
+        <h2>Criar Conta de Cliente</h2>
+        <form onsubmit="registarCliente(event)">
+          <div style="margin-bottom:0.75rem;">
+            <label for="regNome">Nome Completo *</label>
+            <input type="text" id="regNome" required />
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="regEmail">E-mail *</label>
+              <input type="email" id="regEmail" required />
+            </div>
+            <div>
+              <label for="regTelefone">Telefone / MB WAY</label>
+              <input type="text" id="regTelefone" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="regNif">NIF (opcional)</label>
+              <input type="text" id="regNif" maxlength="9" />
+            </div>
+            <div>
+              <label for="regPassword">Palavra-passe (mín. 6 caracteres) *</label>
+              <input type="password" id="regPassword" minlength="6" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-secondary">Registar Conta</button>
+        </form>
+      </div>
+    </div>
+  </section>
 
-        function getPerfilAtual() {
-            const token = getToken();
-            if (!token) return 'Publico';
-            return sessionStorage.getItem('jwt_perfil') || 'Cliente';
-        }
+  <!-- ================= SECÇÃO 3: OPERAÇÕES EQUIPA (ADMIN + FUNCIONÁRIA) ================= -->
+  <section id="tab-equipa" class="section">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+        <h2 style="margin:0;">Encomendas Online (Validação MB WAY, Produção &amp; Envio)</h2>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <select id="filtroEstadoEncomendas" onchange="carregarEncomendasEquipa()" style="width:auto;">
+            <option value="">Todos os estados</option>
+            <option value="AguardaSinal50">Aguarda Sinal 50%</option>
+            <option value="SinalPagoAguardaValidacao">Sinal Pago (Validar)</option>
+            <option value="ValidadaEmProducao">Validada / Em Produção</option>
+            <option value="EnviadaConcluida">Enviada / Concluída</option>
+            <option value="ExpiradaStockReposto">Expirada (48h)</option>
+            <option value="CanceladaManualmente">Cancelada</option>
+          </select>
+          <button class="btn btn-sm btn-secondary" onclick="carregarEncomendasEquipa()">Atualizar</button>
+        </div>
+      </div>
 
-        function aplicarPermissoesPorPerfil() {
-            const perfil = getPerfilAtual();
-            const isPublico = perfil === 'Publico';
-            const isCliente = perfil === 'Cliente';
-            const isFuncionaria = perfil === 'Funcionaria';
-            const isAdmin = perfil === 'Admin';
-            const isStaff = isFuncionaria || isAdmin;
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data / Expira</th>
+              <th>Cliente / Contacto</th>
+              <th>Artigos &amp; Personalização</th>
+              <th>Totais / Sinal 50%</th>
+              <th>Estado</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyEncomendasEquipa"></tbody>
+        </table>
+      </div>
+    </div>
 
-            // Elementos exclusivos de cada perfil
-            document.querySelectorAll('.only-public').forEach(el => el.classList.toggle('hidden', !isPublico));
-            document.querySelectorAll('.role-cliente').forEach(el => el.classList.toggle('hidden', !isCliente));
-            document.querySelectorAll('.role-staff').forEach(el => el.classList.toggle('hidden', !isStaff));
-            document.querySelectorAll('.role-admin').forEach(el => el.classList.toggle('hidden', !isAdmin));
+    <div class="grid-2">
+      <!-- Registar Venda Balcão -->
+      <div class="card">
+        <h2>Registar Venda ao Balcão</h2>
+        <form onsubmit="registarVendaBalcao(event)">
+          <div class="form-row">
+            <div>
+              <label for="vendaProdutoId">Produto *</label>
+              <select id="vendaProdutoId" required></select>
+            </div>
+            <div>
+              <label for="vendaQuantidade">Quantidade *</label>
+              <input type="number" id="vendaQuantidade" min="1" value="1" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="vendaTipo">Tipo de Venda *</label>
+              <select id="vendaTipo" required>
+                <option value="Retalho">Retalho</option>
+                <option value="Grosso">Grosso (Revendedor)</option>
+              </select>
+            </div>
+            <div>
+              <label for="vendaClienteId">Cliente (obrigatório p/ Grosso)</label>
+              <select id="vendaClienteId"></select>
+            </div>
+          </div>
+          <button type="submit" class="btn">Registar Venda</button>
+        </form>
+      </div>
 
-            // Tab Catálogo visível para Público e Cliente
-            document.getElementById('btn-catalogo').classList.toggle('hidden', !(isPublico || isCliente));
+      <!-- Registar Entrada de Stock -->
+      <div class="card">
+        <h2>Registar Entrada / Reposição de Stock</h2>
+        <form onsubmit="registarReposicao(event)">
+          <div class="form-row">
+            <div>
+              <label for="repProdutoId">Produto *</label>
+              <select id="repProdutoId" required></select>
+            </div>
+            <div>
+              <label for="repQuantidade">Quantidade Recebida *</label>
+              <input type="number" id="repQuantidade" min="1" value="1" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="repFornecedorId">Fornecedor (opcional)</label>
+              <select id="repFornecedorId"></select>
+            </div>
+            <div id="wrapRepCusto" class="hidden">
+              <label for="repCustoUnitario">Custo Unitário (€ — Apenas Admin)</label>
+              <input type="number" id="repCustoUnitario" step="0.01" min="0.01" placeholder="Opcional" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-secondary">Adicionar Stock</button>
+        </form>
+      </div>
+    </div>
+  </section>
 
-            // Atualizar cabeçalho e badge
-            const badge = document.getElementById('badgePerfil');
-            const sub = document.getElementById('subtituloHeader');
-            if (isAdmin) {
-                badge.textContent = 'Administração';
-                sub.textContent = 'Gestão Integral • Custos, Margens, Stock, Vendas & Encomendas Online';
-            } else if (isFuncionaria) {
-                badge.textContent = 'Equipa Loja';
-                sub.textContent = 'Operação de Loja • Vendas, Reposições & Validação de Encomendas';
-            } else if (isCliente) {
-                badge.textContent = 'Área de Cliente';
-                sub.textContent = 'Catálogo Personalizado & Gestão das Suas Encomendas Online';
-            } else {
-                badge.textContent = 'Loja Online';
-                sub.textContent = 'Artigos Personalizados • Sublimação, Corte a Laser & Lembranças';
-            }
+  <!-- ================= SECÇÃO 4: ADMINISTRAÇÃO & RELATÓRIOS ================= -->
+  <section id="tab-admin" class="section">
+    <div class="card">
+      <h2>Exportações CSV &amp; Relatórios Financeiros (Exclusivo Admin)</h2>
+      <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:1rem;">
+        <button class="btn" onclick="descarregarCsv('/api/Exportacao/produtos-csv', 'inventario_produtos.csv')">Exportar Inventário CSV</button>
+        <button class="btn btn-info" onclick="descarregarCsv('/api/Exportacao/encomendas-csv', 'encomendas_loja.csv')">Exportar Encomendas CSV</button>
+        <button class="btn btn-secondary" onclick="exportarHistoricoPeriodo()">Exportar Histórico CSV (Período)</button>
+      </div>
 
-            // Selecionar separador inicial adequado ao perfil
-            if (isStaff) {
-                mudarTab('operacoes');
-            } else {
-                mudarTab('catalogo');
-            }
-        }
+      <div class="form-row" style="max-width:520px;">
+        <div>
+          <label for="filtroPeriodoHistorico">Filtrar Histórico por Período</label>
+          <select id="filtroPeriodoHistorico" onchange="carregarHistoricoAdmin()">
+            <option value="">Todo o Histórico</option>
+            <option value="hoje">Hoje</option>
+            <option value="semana">Últimos 7 dias</option>
+            <option value="mes">Este Mês</option>
+            <option value="ultimos30dias">Últimos 30 dias</option>
+            <option value="ano">Este Ano</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn btn-sm btn-secondary" onclick="carregarHistoricoAdmin()">Atualizar Histórico</button>
+        </div>
+      </div>
 
-        function atualizarBarraSessao() {
-            const token = getToken();
-            const nome = sessionStorage.getItem('jwt_nome') || '';
-            const perfil = getPerfilAtual();
-            const estadoEl = document.getElementById('estadoSessao');
-            const formLogin = document.getElementById('formLogin');
-            const btnLogout = document.getElementById('btnLogout');
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Movimento</th>
+              <th>Ref.</th>
+              <th>Artigo</th>
+              <th>Entidade</th>
+              <th>Stock</th>
+              <th>Valor Total</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyHistoricoAdmin"></tbody>
+        </table>
+      </div>
+    </div>
 
-            if (token) {
-                estadoEl.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span><span>Sessão ativa: <strong class="text-emerald-400">${nome}</strong> (${perfil})</span>`;
-                document.getElementById('loginEmail').classList.add('hidden');
-                document.getElementById('loginPassword').classList.add('hidden');
-                formLogin.querySelector('button[type="submit"]').classList.add('hidden');
-                btnLogout.classList.remove('hidden');
-            } else {
-                estadoEl.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span><span>Visitante — explore o catálogo ou inicie sessão para encomendar.</span>`;
-                document.getElementById('loginEmail').classList.remove('hidden');
-                document.getElementById('loginPassword').classList.remove('hidden');
-                formLogin.querySelector('button[type="submit"]').classList.remove('hidden');
-                btnLogout.classList.add('hidden');
-            }
+    <div class="card">
+      <h2>Inventário Detalhado (Custos e Margens)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ref.</th>
+              <th>Artigo</th>
+              <th>Fornecedor</th>
+              <th>Custo Aq.</th>
+              <th>Grosso</th>
+              <th>Retalho</th>
+              <th>Margem Retalho</th>
+              <th>Stock</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyInventarioAdmin"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
 
-            aplicarPermissoesPorPerfil();
-        }
+<script>
+  const API_BASE = '';
+  let produtosCache = [];
 
-        function terminarSessao() {
-            sessionStorage.removeItem('jwt_token');
-            sessionStorage.removeItem('jwt_nome');
-            sessionStorage.removeItem('jwt_perfil');
-            sessionStorage.removeItem('jwt_email');
-            atualizarBarraSessao();
-            mostrarAlerta('Sessão terminada.');
-            carregarDados();
-        }
+  function getAuth() {
+    const token = localStorage.getItem('jwt_token');
+    const perfil = localStorage.getItem('user_perfil');
+    const nome = localStorage.getItem('user_nome');
+    const email = localStorage.getItem('user_email');
+    return { token, perfil, nome, email };
+  }
 
-        function abrirModalRegisto() {
-            document.getElementById('modalRegistoCliente').classList.remove('hidden');
-        }
+  function authHeaders(extra = {}) {
+    const { token } = getAuth();
+    return token
+      ? { ...extra, 'Authorization': `Bearer ${token}` }
+      : { ...extra };
+  }
 
-        function fecharModalRegisto() {
-            document.getElementById('modalRegistoCliente').classList.add('hidden');
-        }
+  function mostrarAlerta(msg, erro = false) {
+    const el = document.getElementById('globalAlert');
+    el.textContent = msg;
+    el.className = `alert show ${erro ? 'alert-err' : 'alert-ok'}`;
+    setTimeout(() => el.classList.remove('show'), 6000);
+  }
 
-        // Login (Cliente, Funcionária ou Admin)
-        document.getElementById('formLogin').addEventListener('submit', async e => {
-            e.preventDefault();
-            const email = document.getElementById('loginEmail').value;
-            const res = await fetch('/api/Auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    email,
-                    password: document.getElementById('loginPassword').value
-                })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                mostrarAlerta(data.mensagem || 'Email ou password inválidos.', true);
-                return;
-            }
-            sessionStorage.setItem('jwt_token', data.token);
-            sessionStorage.setItem('jwt_nome', data.nome);
-            sessionStorage.setItem('jwt_perfil', data.perfil);
-            sessionStorage.setItem('jwt_email', email);
-            document.getElementById('loginPassword').value = '';
-            atualizarBarraSessao();
-            mostrarAlerta(`Bem-vindo(a), ${data.nome}!`);
-            carregarDados();
+  function mudarTab(tabId) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+
+    document.getElementById(tabId)?.classList.add('active');
+    document.querySelector(`nav.tabs button[data-tab="${tabId}"]`)?.classList.add('active');
+
+    if (tabId === 'tab-equipa') {
+      carregarEncomendasEquipa();
+      carregarSelectsEquipa();
+    } else if (tabId === 'tab-admin') {
+      carregarHistoricoAdmin();
+      carregarInventarioAdmin();
+    }
+  }
+
+  function atualizarEstadoUI() {
+    const { token, perfil, nome, email } = getAuth();
+    const status = document.getElementById('userStatus');
+    const btnLogin = document.getElementById('btnAbrirLogin');
+    const btnLogout = document.getElementById('btnLogout');
+    const navEquipa = document.getElementById('navEquipa');
+    const navAdmin = document.getElementById('navAdmin');
+    const wrapRepCusto = document.getElementById('wrapRepCusto');
+
+    navEquipa.classList.add('hidden');
+    navAdmin.classList.add('hidden');
+    wrapRepCusto.classList.add('hidden');
+
+    if (!token) {
+      status.textContent = 'Visitante (Catálogo Público)';
+      status.className = 'badge';
+      btnLogin.classList.remove('hidden');
+      btnLogout.classList.add('hidden');
+      return;
+    }
+
+    btnLogin.classList.add('hidden');
+    btnLogout.classList.remove('hidden');
+
+    if (perfil === 'Admin') {
+      status.textContent = `Admin: ${nome}`;
+      status.className = 'badge badge-admin';
+      navEquipa.classList.remove('hidden');
+      navAdmin.classList.remove('hidden');
+      wrapRepCusto.classList.remove('hidden');
+    } else if (perfil === 'Funcionaria') {
+      status.textContent = `Funcionária: ${nome}`;
+      status.className = 'badge badge-func';
+      navEquipa.classList.remove('hidden');
+    } else {
+      status.textContent = `Cliente: ${nome}`;
+      status.className = 'badge badge-cliente';
+    }
+
+    if (nome) document.getElementById('encNomeCliente').value = nome;
+    if (email) document.getElementById('encEmail').value = email;
+  }
+
+  function terminarSessao() {
+    localStorage.removeItem('jwt_token');
+    localStorage.removeItem('user_perfil');
+    localStorage.removeItem('user_nome');
+    localStorage.removeItem('user_email');
+    atualizarEstadoUI();
+    carregarProdutos();
+    mudarTab('tab-loja');
+    mostrarAlerta('Sessão terminada.');
+  }
+
+  async function fazerLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+
+    const res = await fetch(`${API_BASE}/api/Auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      mostrarAlerta(data.mensagem || 'Falha na autenticação.', true);
+      return;
+    }
+
+    localStorage.setItem('jwt_token', data.token);
+    localStorage.setItem('user_perfil', data.perfil);
+    localStorage.setItem('user_nome', data.nome);
+    localStorage.setItem('user_email', email);
+
+    atualizarEstadoUI();
+    await carregarProdutos();
+    mostrarAlerta(`Bem-vindo(a), ${data.nome}!`);
+    mudarTab(data.perfil === 'Admin' || data.perfil === 'Funcionaria' ? 'tab-equipa' : 'tab-loja');
+  }
+
+  async function registarCliente(e) {
+    e.preventDefault();
+    const payload = {
+      nome: document.getElementById('regNome').value.trim(),
+      email: document.getElementById('regEmail').value.trim(),
+      telefone: document.getElementById('regTelefone').value.trim() || null,
+      nif: document.getElementById('regNif').value.trim() || null,
+      password: document.getElementById('regPassword').value
+    };
+
+    const res = await fetch(`${API_BASE}/api/Auth/registar-cliente`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      mostrarAlerta(data.mensagem || 'Erro ao registar conta.', true);
+      return;
+    }
+
+    e.target.reset();
+    mostrarAlerta('Conta registada com sucesso! Já podes iniciar sessão.');
+  }
+
+  async function carregarProdutos() {
+    const pesquisa = document.getElementById('filtroPesquisaLoja')?.value.trim() || '';
+    const url = pesquisa ? `${API_BASE}/api/Produtos?pesquisa=${encodeURIComponent(pesquisa)}` : `${API_BASE}/api/Produtos`;
+
+    const res = await fetch(url, { headers: authHeaders() });
+    if (!res.ok) return;
+
+    produtosCache = await res.json();
+    const tbody = document.getElementById('tbodyCatalogoLoja');
+    const selectEnc = document.getElementById('encProdutoId');
+
+    tbody.innerHTML = '';
+    selectEnc.innerHTML = '';
+
+    produtosCache.forEach(p => {
+      const precoRetalho = Number(p.precoRetalho).toFixed(2);
+      const precoGrossoHtml = p.precoGrosso != null
+        ? `<br><span class="muted">Grosso: ${Number(p.precoGrosso).toFixed(2)} €</span>`
+        : '';
+
+      const dispHtml = p.stockAtual > 0
+        ? `<span class="badge badge-ok">${p.stockAtual} un.</span>`
+        : `<span class="badge badge-danger">Esgotado</span>`;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${p.referencia}</strong></td>
+        <td>${p.nome}</td>
+        <td>${p.categoria || '-'}</td>
+        <td><strong>${precoRetalho} €</strong>${precoGrossoHtml}</td>
+        <td>${p.permitePersonalizacao ? 'Sim (+20%)' : 'Não'}</td>
+        <td>${p.pesoGramas} g</td>
+        <td>${dispHtml}</td>
+        <td>
+          <button class="btn btn-sm" ${p.stockAtual <= 0 ? 'disabled' : ''} onclick="selecionarProdutoEncomenda(${p.id})">
+            Encomendar
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+
+      if (p.stockAtual > 0) {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.referencia} — ${p.nome} (${precoRetalho} € | Stock: ${p.stockAtual})`;
+        selectEnc.appendChild(opt);
+      }
+    });
+
+    atualizarEstadoPersonalizacaoForm();
+  }
+
+  function selecionarProdutoEncomenda(produtoId) {
+    const select = document.getElementById('encProdutoId');
+    select.value = String(produtoId);
+    atualizarEstadoPersonalizacaoForm();
+    select.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function atualizarEstadoPersonalizacaoForm() {
+    const id = Number(document.getElementById('encProdutoId').value);
+    const prod = produtosCache.find(p => p.id === id);
+    const chk = document.getElementById('encPersonalizado');
+    const bloco = document.getElementById('blocoPersonalizacao');
+
+    if (!prod || !prod.permitePersonalizacao) {
+      chk.checked = false;
+      chk.disabled = true;
+      bloco.style.opacity = '0.55';
+      toggleCamposArte();
+    } else {
+      chk.disabled = false;
+      bloco.style.opacity = '1';
+    }
+  }
+
+  function toggleCamposArte() {
+    const checked = document.getElementById('encPersonalizado').checked;
+    const campos = document.getElementById('camposArte');
+    if (checked) campos.classList.remove('hidden');
+    else campos.classList.add('hidden');
+  }
+
+  async function submeterEncomenda(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnSubmeterEncomenda');
+    btn.disabled = true;
+
+    try {
+      const produtoId = Number(document.getElementById('encProdutoId').value);
+      const quantidade = Number(document.getElementById('encQuantidade').value);
+      const comDesignPersonalizado = document.getElementById('encPersonalizado').checked;
+      const notasPersonalizacao = comDesignPersonalizado
+        ? (document.getElementById('encNotasPersonalizacao').value.trim() || null)
+        : null;
+
+      let chaveFicheiroArte = null;
+      const fileInput = document.getElementById('encFicheiroArte');
+
+      if (comDesignPersonalizado && fileInput.files && fileInput.files.length > 0) {
+        const formData = new FormData();
+        formData.append('ficheiro', fileInput.files[0]);
+
+        const upRes = await fetch(`${API_BASE}/api/Encomendas/upload-arte`, {
+          method: 'POST',
+          body: formData
         });
 
-        // Registo Público de Cliente
-        document.getElementById('formRegistoCliente').addEventListener('submit', async e => {
-            e.preventDefault();
-            const payload = {
-                nome: document.getElementById('regCliNome').value,
-                email: document.getElementById('regCliEmail').value,
-                telefone: document.getElementById('regCliTelefone').value,
-                nif: document.getElementById('regCliNif').value || null,
-                password: document.getElementById('regCliPassword').value
-            };
-            const res = await fetch('/api/Auth/registar-cliente', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                const msg = data.mensagem || (data.errors ? Object.values(data.errors).flat().join(' ') : 'Não foi possível concluir o registo.');
-                mostrarAlerta(msg, true);
-                return;
-            }
-            e.target.reset();
-            fecharModalRegisto();
-            document.getElementById('loginEmail').value = payload.email;
-            mostrarAlerta('Conta de cliente criada! Pode agora iniciar sessão no topo para encomendar.');
-        });
-
-        function mudarTab(tab) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            const target = document.getElementById(`tab-${tab}`);
-            if (target) target.classList.remove('hidden');
-
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('bg-slate-950', 'text-white');
-                btn.classList.add('text-stone-600', 'hover:bg-stone-100');
-            });
-            const activeBtn = document.getElementById(`btn-${tab}`);
-            if (activeBtn) {
-                activeBtn.classList.add('bg-slate-950', 'text-white');
-                activeBtn.classList.remove('text-stone-600', 'hover:bg-stone-100');
-            }
+        const upData = await upRes.json();
+        if (!upRes.ok) {
+          mostrarAlerta(upData.mensagem || 'Erro ao carregar ficheiro de arte.', true);
+          return;
         }
+        chaveFicheiroArte = upData.chaveFicheiroArte;
+      }
 
-        function mostrarAlerta(mensagem, erro = false) {
-            const el = document.getElementById('alerta');
-            el.textContent = mensagem;
-            el.className = `p-4 rounded-2xl text-sm font-medium border shadow-sm ${
-                erro
-                    ? 'bg-rose-50 text-rose-800 border-rose-200'
-                    : 'bg-emerald-50 text-emerald-900 border-emerald-200'
-            }`;
-            el.classList.remove('hidden');
-            setTimeout(() => el.classList.add('hidden'), 6000);
-        }
+      const payload = {
+        nomeCliente: document.getElementById('encNomeCliente').value.trim(),
+        telemovelMbWay: document.getElementById('encTelemovel').value.trim(),
+        emailCliente: document.getElementById('encEmail').value.trim(),
+        moradaEnvio: document.getElementById('encMorada').value.trim(),
+        codigoPostal: document.getElementById('encCodigoPostal').value.trim(),
+        canalOrigem: 'SiteProprio',
+        itens: [
+          {
+            produtoId,
+            quantidade,
+            comDesignPersonalizado,
+            notasPersonalizacao,
+            chaveFicheiroArte
+          }
+        ]
+      };
 
-        function selecionarCategoriaPublica(nomeCategoria) {
-            categoriaSelecionada = nomeCategoria;
-            renderizarCategoriasPills();
-            renderizarCatalogoPublico();
-        }
+      const res = await fetch(`${API_BASE}/api/Encomendas`, {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(payload)
+      });
 
-        function renderizarCategoriasPills() {
-            const container = document.getElementById('listaCategoriasPills');
-            const ativas = listaCategoriasCache.filter(c => c.ativa !== false);
-            const btnTodas = `<button onclick="selecionarCategoriaPublica(null)" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
-                categoriaSelecionada === null ? 'bg-slate-950 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-            }">Todas as Categorias</button>`;
+      const data = await res.json();
+      if (!res.ok) {
+        mostrarAlerta(data.mensagem || 'Não foi possível registar a encomenda.', true);
+        return;
+      }
 
-            const btns = ativas.map(c => `<button onclick="selecionarCategoriaPublica('${c.nome.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
-                categoriaSelecionada === c.nome ? 'bg-slate-950 text-white' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-            }">${c.nome}</button>`).join('');
+      const resumo = document.getElementById('resumoEncomendaCriada');
+      resumo.classList.remove('hidden');
+      resumo.innerHTML = `
+        <strong>Encomenda Registada com Sucesso!</strong><br>
+        <strong>ID da Encomenda:</strong> <code>${data.encomendaId}</code><br>
+        <strong>Subtotal Artigos:</strong> ${Number(data.subtotalArtigos).toFixed(2)} €<br>
+        <strong>Acréscimo Personalização (+20%):</strong> ${Number(data.acrescimoPersonalizacao).toFixed(2)} €<br>
+        <strong>Portes CTT:</strong> ${Number(data.portesCtt).toFixed(2)} €<br>
+        <strong>Total Encomenda:</strong> ${Number(data.totalEncomenda).toFixed(2)} €<br>
+        <strong>Sinal MB WAY (50% a pagar em 48h):</strong> <strong>${Number(data.valorSinal50).toFixed(2)} €</strong><br>
+        <p class="muted" style="margin:0.5rem 0;">${data.instrucoesMbWay}</p>
+        <button class="btn btn-sm" onclick="notificarSinalPago('${data.encomendaId}')">Já efetuei o pagamento MB WAY dos 50%</button>
+      `;
 
-            container.innerHTML = btnTodas + btns;
-        }
+      document.getElementById('consultaEncomendaId').value = data.encomendaId;
+      fileInput.value = '';
+      await carregarProdutos();
+      mostrarAlerta('Encomenda criada! Guarda o ID para acompanhar o estado.');
+    } finally {
+      btn.disabled = false;
+    }
+  }
 
-        function renderizarCatalogoPublico() {
-            const termo = (document.getElementById('pesquisaCatalogo')?.value || '').trim().toLowerCase();
-            const isCliente = getPerfilAtual() === 'Cliente';
+  async function consultarEncomendaPorId() {
+    const id = document.getElementById('consultaEncomendaId').value.trim();
+    if (!id) {
+      mostrarAlerta('Introduz o ID da encomenda.', true);
+      return;
+    }
 
-            const filtrados = listaProdutosCache.filter(p => {
-                const matchCat = !categoriaSelecionada || p.categoria === categoriaSelecionada;
-                const matchTexto = !termo || p.nome.toLowerCase().includes(termo) || p.referencia.toLowerCase().includes(termo);
-                return matchCat && matchTexto;
-            });
+    const res = await fetch(`${API_BASE}/api/Encomendas/${encodeURIComponent(id)}/estado`);
+    const data = await res.json();
+    const box = document.getElementById('resultadoConsultaEncomenda');
 
-            const grelha = document.getElementById('grelhaCatalogoPublico');
-            if (!filtrados.length) {
-                grelha.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-stone-200 text-center text-sm text-stone-400">
-                    Nenhum artigo disponível nesta categoria de momento.
-                </div>`;
-                return;
-            }
+    if (!res.ok) {
+      box.innerHTML = `<p style="color:var(--danger);">${data.mensagem || 'Encomenda não encontrada.'}</p>`;
+      return;
+    }
 
-            grelha.innerHTML = filtrados.map(p => {
-                const disponivel = (p.stockAtual ?? 0) > 0;
-                const precoRetalho = Number(p.precoRetalho ?? 0).toFixed(2);
-                const acaoBtn = isCliente
-                    ? `<button onclick="irParaEncomendarProduto(${p.id})" ${!disponivel ? 'disabled' : ''}
-                               class="w-full mt-3 ${disponivel ? 'bg-slate-950 hover:bg-slate-800 text-white' : 'bg-stone-200 text-stone-400 cursor-not-allowed'} font-semibold py-2 rounded-xl text-xs transition">
-                           ${disponivel ? 'Encomendar Artigo' : 'Esgotado'}
-                       </button>`
-                    : `<button onclick="abrirModalRegisto()"
-                               class="w-full mt-3 bg-stone-100 hover:bg-amber-100 text-slate-900 font-semibold py-2 rounded-xl text-xs transition">
-                           Criar Conta para Encomendar
-                       </button>`;
+    const itensHtml = (data.itens || []).map(i =>
+      `<li>${i.quantidade}x ${i.produto} ${i.comDesignPersonalizado ? '(Personalizado +20%)' : ''}</li>`
+    ).join('');
 
-                return `
-                <article class="bg-white rounded-2xl p-5 border border-stone-200/90 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 text-xs">
-                            <span class="font-mono text-stone-400">${p.referencia}</span>
-                            <span class="px-2.5 py-0.5 rounded-full font-medium bg-stone-100 text-stone-600">${p.categoria || 'Geral'}</span>
-                        </div>
-                        <h3 class="text-base font-bold text-slate-900 mt-2">${p.nome}</h3>
-                        <div class="mt-3 flex flex-wrap gap-2 text-xs">
-                            <span class="px-2.5 py-1 rounded-lg ${disponivel ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-700'} font-semibold">
-                                ${disponivel ? 'Em stock' : 'Indisponível'}
-                            </span>
-                            <span class="px-2.5 py-1 rounded-lg bg-stone-50 text-stone-600">
-                                Peso: ${p.pesoGramas ?? 0} g
-                            </span>
-                            ${p.permitePersonalizacao
-                                ? '<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 font-medium">Personalizável (+20%)</span>'
-                                : ''}
-                        </div>
-                    </div>
-                    <div class="mt-5 pt-4 border-t border-stone-100">
-                        <div class="flex items-baseline justify-between">
-                            <span class="text-xs text-stone-500">Preço</span>
-                            <span class="text-2xl font-bold text-slate-900 tabular-nums">${precoRetalho} €</span>
-                        </div>
-                        ${acaoBtn}
-                    </div>
-                </article>`;
-            }).join('');
-        }
+    const botaoSinal = data.estado === 'AguardaSinal50'
+      ? `<button class="btn btn-sm" style="margin-top:0.5rem;" onclick="notificarSinalPago('${data.id}')">Já paguei o sinal de ${Number(data.valorSinal50).toFixed(2)} € por MB WAY</button>`
+      : '';
 
-        function irParaEncomendarProduto(produtoId) {
-            document.getElementById('encProdutoId').value = produtoId;
-            mudarTab('minhas-encomendas');
-        }
+    box.innerHTML = `
+      <div style="padding:0.75rem; background:#f8fafc; border:1px solid var(--border); border-radius:6px; margin-top:0.5rem;">
+        <strong>Cliente:</strong> ${data.nomeCliente}<br>
+        <strong>Estado:</strong> <span class="badge badge-info">${data.estado}</span><br>
+        <strong>Total:</strong> ${Number(data.totalEncomenda).toFixed(2)} € | <strong>Sinal 50%:</strong> ${Number(data.valorSinal50).toFixed(2)} €<br>
+        <strong>Expira em:</strong> ${new Date(data.expiraEmUtc).toLocaleString('pt-PT')}
+        <ul style="margin:0.4rem 0;">${itensHtml}</ul>
+        ${botaoSinal}
+      </div>
+    `;
+  }
 
-        async function preencherCamposEdicao() {
-            const id = parseInt(document.getElementById('editProdutoId').value);
-            if (!id) return;
-            const res = await fetch(`/api/Produtos/${id}`);
-            if (!res.ok) return;
-            const prod = await res.json();
-            document.getElementById('editNome').value = prod.nome ?? '';
-            document.getElementById('editCategoriaId').value = prod.categoriaId ?? '';
-            document.getElementById('editFornecedorId').value = prod.fornecedorId ?? '';
-            document.getElementById('editAquisicao').value = Number(prod.precoAquisicao ?? 0).toFixed(2);
-            document.getElementById('editGrosso').value = Number(prod.precoGrosso ?? 0).toFixed(2);
-            document.getElementById('editRetalho').value = Number(prod.precoRetalho ?? 0).toFixed(2);
-            document.getElementById('editPeso').value = prod.pesoGramas ?? 0;
-            document.getElementById('editStockMinimo').value = prod.stockMinimo ?? 0;
-            document.getElementById('editPermitePersonalizacao').checked = Boolean(prod.permitePersonalizacao);
-        }
+  async function notificarSinalPago(encomendaId) {
+    const res = await fetch(`${API_BASE}/api/Encomendas/${encodeURIComponent(encomendaId)}/sinal-pago`, {
+      method: 'POST'
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      mostrarAlerta(data.mensagem || 'Erro ao notificar pagamento.', true);
+      return;
+    }
+    mostrarAlerta(data.mensagem);
+    consultarEncomendaPorId();
+  }
 
-        async function fetchSeguro(url) {
-            try {
-                const headers = getToken() ? { 'Authorization': `Bearer ${getToken()}` } : {};
-                const res = await fetch(url, { headers });
-                if (!res.ok) return [];
-                const data = await res.json();
-                return Array.isArray(data) ? data : (data.$values ?? []);
-            } catch {
-                return [];
-            }
-        }
+  /* ================= OPERAÇÕES EQUIPA ================= */
+  async function carregarEncomendasEquipa() {
+    const estado = document.getElementById('filtroEstadoEncomendas').value;
+    const url = estado
+      ? `${API_BASE}/api/Encomendas?estado=${encodeURIComponent(estado)}`
+      : `${API_BASE}/api/Encomendas`;
 
-        async function descarregarCsv(url, nomeFicheiro) {
-            if (!getToken()) {
-                mostrarAlerta('Inicie sessão para exportar ficheiros CSV.', true);
-                return;
-            }
-            const res = await fetch(url, {
-                headers: { 'Authorization': `Bearer ${getToken()}` }
-            });
-            if (!res.ok) {
-                mostrarAlerta(`Não foi possível exportar o CSV (HTTP ${res.status}).`, true);
-                return;
-            }
-            const blob = await res.blob();
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = nomeFicheiro;
-            link.click();
-            URL.revokeObjectURL(link.href);
-        }
+    const res = await fetch(url, { headers: authHeaders() });
+    if (!res.ok) return;
 
-        async function validarEncomenda(id) {
-            await enviarJson(`/api/Encomendas/${id}/validar`, 'POST', {}, () => {
-                mostrarAlerta('Sinal MB WAY validado! A encomenda avançou para produção.');
-            });
-        }
+    const lista = await res.json();
+    const tbody = document.getElementById('tbodyEncomendasEquipa');
+    tbody.innerHTML = '';
 
-        async function marcarSinalPagoCliente(id) {
-            await enviarJson(`/api/Encomendas/${id}/sinal-pago`, 'POST', {}, () => {
-                mostrarAlerta('Pagamento do sinal assinalado! A equipa irá validar em breve.');
-                consultarEncomendaPorId(id);
-            });
-        }
+    lista.forEach(e => {
+      const itensHtml = (e.itens || []).map(i => {
+        const arteLink = i.chaveFicheiroArte
+          ? ` — <a href="${i.chaveFicheiroArte}" target="_blank" rel="noopener">Ver Arte</a>`
+          : '';
+        const notas = i.notasPersonalizacao ? `<br><em class="muted">"${i.notasPersonalizacao}"</em>` : '';
+        return `<div>${i.quantidade}x <strong>${i.produto}</strong>${i.comDesignPersonalizado ? ' [+20%]' : ''}${arteLink}${notas}</div>`;
+      }).join('');
 
-        async function consultarEncomendaPorId(id) {
-            const res = await fetch(`/api/Encomendas/${id}/estado`);
-            const box = document.getElementById('resultadoConsultaEncomenda');
-            if (!res.ok) {
-                box.classList.remove('hidden');
-                box.innerHTML = `<p class="text-rose-700 font-medium">Encomenda não encontrada.</p>`;
-                return;
-            }
-            const enc = await res.json();
-            const aguardando = enc.estado === 'AguardandoPagamentoSinal' || enc.estado === 1;
-            box.classList.remove('hidden');
-            box.innerHTML = `
-                <div class="flex items-center justify-between">
-                    <span class="font-bold text-slate-900">Estado: ${enc.estado}</span>
-                    <span class="text-xs text-stone-500">Expira em: ${new Date(enc.expiraEmUtc).toLocaleString('pt-PT')}</span>
-                </div>
-                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-stone-200 text-xs">
-                    <div>Total Encomenda: <strong>${Number(enc.totalEncomenda).toFixed(2)} €</strong></div>
-                    <div>Sinal MB WAY (50%): <strong class="text-indigo-700">${Number(enc.valorSinal50).toFixed(2)} €</strong></div>
-                </div>
-                ${aguardando
-                    ? `<button onclick="marcarSinalPagoCliente('${enc.id}')" class="mt-3 w-full bg-emerald-700 hover:bg-emerald-600 text-white font-semibold py-2 rounded-xl text-xs transition">
-                           Já Paguei o Sinal MB WAY (Notificar Loja)
-                       </button>`
-                    : ''}
-            `;
-        }
+      let acoes = '';
+      if (e.estado === 'AguardaSinal50' || e.estado === 'SinalPagoAguardaValidacao') {
+        acoes += `<button class="btn btn-sm" onclick="acaoEncomendaEquipa('${e.id}', 'validar')">Validar MB WAY</button>`;
+      }
+      if (e.estado === 'ValidadaEmProducao') {
+        acoes += `<button class="btn btn-sm btn-info" onclick="acaoEncomendaEquipa('${e.id}', 'concluir')">Concluir / Enviar</button>`;
+      }
+      if (!['EnviadaConcluida', 'ExpiradaStockReposto', 'CanceladaManualmente'].includes(e.estado)) {
+        acoes += `<button class="btn btn-sm btn-danger" onclick="acaoEncomendaEquipa('${e.id}', 'cancelar')">Cancelar</button>`;
+      }
 
-        async function carregarDados() {
-            const perfil = getPerfilAtual();
-            const isAdmin = perfil === 'Admin';
-            const isStaff = perfil === 'Funcionaria' || isAdmin;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>
+          ${new Date(e.criadaEmUtc).toLocaleDateString('pt-PT')}<br>
+          <span class="muted">Exp: ${new Date(e.expiraEmUtc).toLocaleString('pt-PT')}</span>
+        </td>
+        <td>
+          <strong>${e.nomeCliente}</strong><br>
+          MB WAY: ${e.telemovelMbWay}<br>
+          <span class="muted">${e.codigoPostal} — ${e.moradaEnvio}</span>
+        </td>
+        <td>${itensHtml}</td>
+        <td>
+          Total: <strong>${Number(e.totalEncomenda).toFixed(2)} €</strong><br>
+          Sinal 50%: <strong>${Number(e.valorSinal50).toFixed(2)} €</strong><br>
+          <span class="muted">Portes: ${Number(e.portesCtt).toFixed(2)} €</span>
+        </td>
+        <td>
+          <span class="badge badge-info">${e.estado}</span>
+          ${e.validadaPorUtilizador ? `<br><span class="muted">Por: ${e.validadaPorUtilizador}</span>` : ''}
+        </td>
+        <td class="actions-cell">${acoes || '-'}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
 
-            // Dados públicos (catálogo e categorias)
-            const [produtos, categorias] = await Promise.all([
-                fetchSeguro('/api/Produtos'),
-                fetchSeguro('/api/Categorias')
-            ]);
+  async function acaoEncomendaEquipa(id, acao) {
+    if (acao === 'cancelar' && !confirm('Cancelar esta encomenda e devolver as unidades ao stock?')) return;
+    if (acao === 'concluir' && !confirm('Marcar encomenda como enviada e registar no histórico de vendas?')) return;
 
-            listaProdutosCache = produtos;
-            listaCategoriasCache = categorias;
+    const res = await fetch(`${API_BASE}/api/Encomendas/${encodeURIComponent(id)}/${acao}`, {
+      method: 'POST',
+      headers: authHeaders()
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      mostrarAlerta(data.mensagem || 'Erro ao atualizar encomenda.', true);
+      return;
+    }
 
-            renderizarCategoriasPills();
-            renderizarCatalogoPublico();
+    mostrarAlerta(data.mensagem);
+    await carregarEncomendasEquipa();
+    await carregarProdutos();
+  }
 
-            // Preencher dados pré-preenchidos para Cliente
-            if (perfil === 'Cliente') {
-                document.getElementById('encNomeCliente').value = sessionStorage.getItem('jwt_nome') || '';
-                document.getElementById('encEmailCliente').value = sessionStorage.getItem('jwt_email') || '';
-                document.getElementById('encProdutoId').innerHTML = produtos
-                    .filter(p => (p.stockAtual ?? 0) > 0)
-                    .map(p => `<option value="${p.id}">[${p.referencia}] ${p.nome} — ${Number(p.precoRetalho).toFixed(2)} €</option>`)
-                    .join('');
-            }
+  async function carregarSelectsEquipa() {
+    const selVenda = document.getElementById('vendaProdutoId');
+    const selRep = document.getElementById('repProdutoId');
+    selVenda.innerHTML = '';
+    selRep.innerHTML = '';
 
-            if (!isStaff) return;
+    produtosCache.forEach(p => {
+      const opt1 = new Option(`${p.referencia} — ${p.nome} (Stock: ${p.stockAtual})`, p.id);
+      const opt2 = new Option(`${p.referencia} — ${p.nome} (Stock: ${p.stockAtual})`, p.id);
+      selVenda.add(opt1);
+      selRep.add(opt2);
+    });
 
-            // Dados restritos à equipa (Funcionária e Admin)
-            const [clientes, fornecedores, historico, encomendas] = await Promise.all([
-                fetchSeguro('/api/Clientes'),
-                fetchSeguro('/api/Fornecedores'),
-                fetchSeguro('/api/Historico'),
-                fetchSeguro('/api/Encomendas')
-            ]);
+    const [resClientes, resForn] = await Promise.all([
+      fetch(`${API_BASE}/api/Clientes`, { headers: authHeaders() }),
+      fetch(`${API_BASE}/api/Fornecedores`, { headers: authHeaders() })
+    ]);
 
-            document.getElementById('statTotalProdutos').textContent = produtos.length;
-            document.getElementById('statStockBaixo').textContent = produtos.filter(p => p.abaixoDoMinimo).length;
-            document.getElementById('statEncomendas').textContent = encomendas.length;
-            document.getElementById('statMovimentos').textContent = historico.length;
+    if (resClientes.ok) {
+      const clientes = await resClientes.json();
+      const selCli = document.getElementById('vendaClienteId');
+      selCli.innerHTML = '<option value="">Consumidor Final (Retalho)</option>';
+      clientes.forEach(c => {
+        selCli.add(new Option(`${c.nome}${c.revendedor ? ' [Revendedor]' : ''}`, c.id));
+      });
+    }
 
-            const optsProdutos = produtos.map(p => `<option value="${p.id}">[${p.referencia}] ${p.nome} (${p.stockAtual} un.)</option>`).join('');
-            document.getElementById('vendaProdutoId').innerHTML = optsProdutos;
-            document.getElementById('repProdutoId').innerHTML = optsProdutos;
-            document.getElementById('editProdutoId').innerHTML = optsProdutos;
-            if (isAdmin) await preencherCamposEdicao();
+    if (resForn.ok) {
+      const fornecedores = await resForn.json();
+      const selForn = document.getElementById('repFornecedorId');
+      selForn.innerHTML = '<option value="">Fornecedor padrão do artigo</option>';
+      fornecedores.forEach(f => selForn.add(new Option(f.nome, f.id)));
+    }
+  }
 
-            document.getElementById('vendaClienteId').innerHTML = '<option value="">-- Consumidor Final --</option>' +
-                clientes.map(c => `<option value="${c.id}">${c.nome} ${c.revendedor ? '(Revendedor)' : ''}</option>`).join('');
+  async function registarVendaBalcao(e) {
+    e.preventDefault();
+    const clienteVal = document.getElementById('vendaClienteId').value;
+    const payload = {
+      produtoId: Number(document.getElementById('vendaProdutoId').value),
+      quantidade: Number(document.getElementById('vendaQuantidade').value),
+      tipoVenda: document.getElementById('vendaTipo').value,
+      clienteId: clienteVal ? Number(clienteVal) : null
+    };
 
-            const optsForn = fornecedores.map(f => `<option value="${f.id}">${f.nome}</option>`).join('');
-            document.getElementById('repFornecedorId').innerHTML = '<option value="">-- Habitual do Produto --</option>' + optsForn;
-            document.getElementById('prodFornecedorId').innerHTML = optsForn;
-            document.getElementById('editFornecedorId').innerHTML = optsForn;
+    const res = await fetch(`${API_BASE}/api/Vendas`, {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      mostrarAlerta(data.mensagem || 'Erro ao registar venda.', true);
+      return;
+    }
 
-            const optsCat = categorias.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
-            document.getElementById('prodCategoriaId').innerHTML = optsCat;
-            document.getElementById('editCategoriaId').innerHTML = optsCat;
+    mostrarAlerta(`Venda registada! Total: ${Number(data.valorTotal).toFixed(2)} € | Stock restante: ${data.stockRestante}`);
+    await carregarProdutos();
+    await carregarSelectsEquipa();
+  }
 
-            document.getElementById('tabelaProdutos').innerHTML = produtos.length
-                ? produtos.map(p => {
-                    const aq = Number(p.precoAquisicao ?? 0);
-                    const grosso = Number(p.precoGrosso ?? 0);
-                    const retalho = Number(p.precoRetalho ?? 0);
-                    const margem = Number(p.margemRetalho ?? (retalho - aq));
+  async function registarReposicao(e) {
+    e.preventDefault();
+    const fornVal = document.getElementById('repFornecedorId').value;
+    const custoVal = document.getElementById('repCustoUnitario').value;
 
-                    return `
-                    <tr class="hover:bg-amber-50/30 transition">
-                        <td class="py-3 px-4 font-mono text-xs text-stone-500">${p.referencia}</td>
-                        <td class="py-3 px-4 font-semibold text-slate-900">${p.nome}</td>
-                        <td class="py-3 px-4 text-right text-stone-600">${p.pesoGramas ?? 0} g</td>
-                        <td class="py-3 px-4 text-center">
-                            <span class="px-2 py-0.5 rounded-md text-xs font-medium ${
-                                p.permitePersonalizacao ? 'bg-amber-100 text-amber-900' : 'bg-stone-100 text-stone-500'
-                            }">${p.permitePersonalizacao ? 'Sim (+20%)' : 'Não'}</span>
-                        </td>
-                        <td class="role-admin ${isAdmin ? '' : 'hidden'} py-3 px-4 text-right text-stone-600">${aq.toFixed(2)} €</td>
-                        <td class="py-3 px-4 text-right text-stone-700">${grosso.toFixed(2)} €</td>
-                        <td class="py-3 px-4 text-right font-semibold text-slate-900">${retalho.toFixed(2)} €</td>
-                        <td class="role-admin ${isAdmin ? '' : 'hidden'} py-3 px-4 text-right font-semibold text-emerald-700">+${margem.toFixed(2)} €</td>
-                        <td class="py-3 px-4 text-center">
-                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${
-                                p.abaixoDoMinimo ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'
-                            }">${p.stockAtual} un.</span>
-                        </td>
-                    </tr>`;
-                }).join('')
-                : `<tr><td colspan="9" class="py-6 px-4 text-center text-stone-400">Sem produtos registados no catálogo.</td></tr>`;
+    const payload = {
+      produtoId: Number(document.getElementById('repProdutoId').value),
+      quantidade: Number(document.getElementById('repQuantidade').value),
+      fornecedorId: fornVal ? Number(fornVal) : null,
+      custoUnitario: custoVal ? Number(custoVal) : null
+    };
 
-            document.getElementById('tabelaHistorico').innerHTML = historico.length
-                ? historico.slice(0, 15).map(m => `
-                    <tr class="hover:bg-stone-50 transition">
-                        <td class="py-3 px-4 text-xs text-stone-500">${new Date(m.dataUtc).toLocaleString('pt-PT')}</td>
-                        <td class="py-3 px-4 font-semibold text-slate-800">${m.tipoMovimento}</td>
-                        <td class="py-3 px-4 text-stone-700">${m.descricao}</td>
-                        <td class="py-3 px-4 text-stone-600">${m.entidade}</td>
-                        <td class="py-3 px-4 text-right font-semibold ${m.variacaoStock < 0 ? 'text-rose-600' : 'text-emerald-700'}">
-                            ${m.variacaoStock > 0 ? '+' + m.variacaoStock : m.variacaoStock}
-                        </td>
-                        <td class="py-3 px-4 text-right font-semibold text-slate-900">${Number(m.valorTotal ?? 0).toFixed(2)} €</td>
-                    </tr>
-                `).join('')
-                : `<tr><td colspan="6" class="py-6 px-4 text-center text-stone-400">Sem movimentos registados.</td></tr>`;
+    const res = await fetch(`${API_BASE}/api/Reposicoes`, {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      mostrarAlerta(data.mensagem || 'Erro ao registar reposição.', true);
+      return;
+    }
 
-            document.getElementById('tabelaEncomendas').innerHTML = encomendas.length
-                ? encomendas.map(e => {
-                    const refCurta = String(e.id).substring(0, 8).toUpperCase();
-                    const podeValidar = e.estado === 'AguardandoPagamentoSinal' || e.estado === 'SinalPagoAguardaValidacao' || e.estado === 1 || e.estado === 2;
-                    return `
-                    <tr class="hover:bg-stone-50 transition">
-                        <td class="py-3 px-4 font-mono text-xs text-stone-600">${refCurta}</td>
-                        <td class="py-3 px-4">
-                            <div class="font-semibold text-slate-900">${e.nomeCliente}</div>
-                            <div class="text-xs text-stone-500">MB WAY: ${e.telemovelMbWay}</div>
-                        </td>
-                        <td class="py-3 px-4 text-xs font-semibold text-slate-800">${e.estado}</td>
-                        <td class="py-3 px-4 text-right text-stone-700">${Number(e.portesCtt ?? 0).toFixed(2)} €</td>
-                        <td class="py-3 px-4 text-right font-semibold text-slate-900">${Number(e.totalEncomenda ?? 0).toFixed(2)} €</td>
-                        <td class="py-3 px-4 text-right font-semibold text-indigo-700">${Number(e.valorSinal50 ?? 0).toFixed(2)} €</td>
-                        <td class="py-3 px-4 text-xs text-stone-500">${new Date(e.expiraEmUtc).toLocaleString('pt-PT')}</td>
-                        <td class="py-3 px-4 text-center">
-                            ${podeValidar
-                                ? `<button onclick="validarEncomenda('${e.id}')" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">Validar Sinal</button>`
-                                : '<span class="text-xs text-stone-400">—</span>'}
-                        </td>
-                    </tr>`;
-                }).join('')
-                : `<tr><td colspan="8" class="py-6 px-4 text-center text-stone-400">Sem encomendas online registadas.</td></tr>`;
-        }
+    mostrarAlerta(`Stock atualizado! Novo stock: ${data.stockAtualizado}`);
+    await carregarProdutos();
+    await carregarSelectsEquipa();
+  }
 
-        async function enviarJson(url, method, payload, onSuccess) {
-            const headers = { 'Content-Type': 'application/json' };
-            if (getToken()) headers['Authorization'] = `Bearer ${getToken()}`;
+  /* ================= ADMINISTRAÇÃO & RELATÓRIOS ================= */
+  async function carregarHistoricoAdmin() {
+    const periodo = document.getElementById('filtroPeriodoHistorico').value;
+    const url = periodo
+      ? `${API_BASE}/api/Historico?periodo=${encodeURIComponent(periodo)}`
+      : `${API_BASE}/api/Historico`;
 
-            const res = await fetch(url, {
-                method,
-                headers,
-                body: JSON.stringify(payload)
-            });
-            const data = res.status !== 204 ? await res.json().catch(() => ({})) : {};
-            if (!res.ok) {
-                if (res.status === 401) {
-                    mostrarAlerta('Sessão expirada ou não iniciada. Faça login na barra superior.', true);
-                    return;
-                }
-                if (res.status === 403) {
-                    mostrarAlerta('Sem permissão para esta operação.', true);
-                    return;
-                }
-                const msgErro = data.mensagem || (data.errors ? Object.values(data.errors).flat().join(' ') : 'Erro ao processar o pedido.');
-                mostrarAlerta(msgErro, true);
-            } else {
-                onSuccess(data);
-                carregarDados();
-            }
-        }
+    const res = await fetch(url, { headers: authHeaders() });
+    if (!res.ok) return;
 
-        // Encomenda Online (Cliente)
-        document.getElementById('formEncomendaCliente').addEventListener('submit', e => {
-            e.preventDefault();
-            enviarJson('/api/Encomendas', 'POST', {
-                nomeCliente: document.getElementById('encNomeCliente').value,
-                telemovelMbWay: document.getElementById('encTelemovel').value,
-                emailCliente: document.getElementById('encEmailCliente').value,
-                moradaEnvio: document.getElementById('encMorada').value,
-                codigoPostal: document.getElementById('encCodigoPostal').value,
-                itens: [{
-                    produtoId: parseInt(document.getElementById('encProdutoId').value),
-                    quantidade: parseInt(document.getElementById('encQuantidade').value),
-                    personalizado: document.getElementById('encPersonalizado').checked,
-                    textoPersonalizacao: document.getElementById('encTextoPersonalizacao').value || null
-                }]
-            }, d => {
-                const box = document.getElementById('resumoNovaEncomenda');
-                box.classList.remove('hidden');
-                box.innerHTML = `
-                    <p class="font-bold text-amber-950">Encomenda registada com sucesso!</p>
-                    <p>ID da Encomenda: <span class="font-mono font-semibold">${d.encomendaId}</span></p>
-                    <p>Total: <strong>${Number(d.totalEncomenda).toFixed(2)} €</strong> (Portes CTT: ${Number(d.portesCtt).toFixed(2)} €)</p>
-                    <p>Sinal MB WAY (50%) a transferir: <strong class="text-indigo-700">${Number(d.valorSinal50).toFixed(2)} €</strong></p>
-                `;
-                document.getElementById('consultaEncomendaId').value = d.encomendaId;
-                mostrarAlerta('Encomenda criada! Guarde o ID para acompanhar ou confirmar o pagamento MB WAY.');
-            });
-        });
+    const lista = await res.json();
+    const tbody = document.getElementById('tbodyHistoricoAdmin');
+    tbody.innerHTML = '';
 
-        document.getElementById('formConsultarEncomenda').addEventListener('submit', e => {
-            e.preventDefault();
-            consultarEncomendaPorId(document.getElementById('consultaEncomendaId').value.trim());
-        });
+    lista.forEach(m => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${new Date(m.dataUtc).toLocaleString('pt-PT')}</td>
+        <td><strong>${m.tipoMovimento}</strong></td>
+        <td>${m.referencia}</td>
+        <td>${m.descricao}</td>
+        <td>${m.entidade}</td>
+        <td>${m.variacaoStock > 0 ? '+' + m.variacaoStock : m.variacaoStock}</td>
+        <td><strong>${Number(m.valorTotal).toFixed(2)} €</strong></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
 
-        // Formulários de Equipa e Admin
-        document.getElementById('formVenda').addEventListener('submit', e => {
-            e.preventDefault();
-            const cli = document.getElementById('vendaClienteId').value;
-            enviarJson('/api/Vendas', 'POST', {
-                produtoId: parseInt(document.getElementById('vendaProdutoId').value),
-                clienteId: cli ? parseInt(cli) : null,
-                tipoVenda: document.getElementById('vendaTipo').value,
-                quantidade: parseInt(document.getElementById('vendaQuantidade').value)
-            }, d => mostrarAlerta(`${d.mensagem} Total: ${Number(d.valorTotal ?? 0).toFixed(2)} €`));
-        });
+  async function carregarInventarioAdmin() {
+    const res = await fetch(`${API_BASE}/api/Produtos`, { headers: authHeaders() });
+    if (!res.ok) return;
 
-        document.getElementById('formReposicao').addEventListener('submit', e => {
-            e.preventDefault();
-            const forn = document.getElementById('repFornecedorId').value;
-            const custo = document.getElementById('repCusto').value;
-            enviarJson('/api/Reposicoes', 'POST', {
-                produtoId: parseInt(document.getElementById('repProdutoId').value),
-                fornecedorId: forn ? parseInt(forn) : null,
-                quantidade: parseInt(document.getElementById('repQuantidade').value),
-                custoUnitario: custo ? parseFloat(custo) : null
-            }, d => {
-                document.getElementById('repCusto').value = '';
-                mostrarAlerta(`${d.mensagem} Novo stock: ${d.stockAtualizado} un.`);
-            });
-        });
+    const lista = await res.json();
+    const tbody = document.getElementById('tbodyInventarioAdmin');
+    tbody.innerHTML = '';
 
-        document.getElementById('formNovoProduto').addEventListener('submit', e => {
-            e.preventDefault();
-            enviarJson('/api/Produtos', 'POST', {
-                referencia: document.getElementById('prodRef').value,
-                nome: document.getElementById('prodNome').value,
-                categoriaId: parseInt(document.getElementById('prodCategoriaId').value),
-                fornecedorId: parseInt(document.getElementById('prodFornecedorId').value),
-                precoAquisicao: parseFloat(document.getElementById('prodAquisicao').value),
-                precoGrosso: parseFloat(document.getElementById('prodGrosso').value),
-                precoRetalho: parseFloat(document.getElementById('prodRetalho').value),
-                pesoGramas: parseInt(document.getElementById('prodPeso').value),
-                permitePersonalizacao: document.getElementById('prodPermitePersonalizacao').checked,
-                stockAtual: parseInt(document.getElementById('prodStockAtual').value),
-                stockMinimo: parseInt(document.getElementById('prodStockMinimo').value)
-            }, () => {
-                e.target.reset();
-                mostrarAlerta('Produto adicionado ao catálogo com sucesso.');
-                mudarTab('operacoes');
-            });
-        });
+    lista.forEach(p => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${p.referencia}</strong></td>
+        <td>${p.nome}</td>
+        <td>${p.fornecedor || '-'}</td>
+        <td>${Number(p.precoAquisicao).toFixed(2)} €</td>
+        <td>${Number(p.precoGrosso).toFixed(2)} €</td>
+        <td>${Number(p.precoRetalho).toFixed(2)} €</td>
+        <td>${Number(p.margemRetalho).toFixed(2)} € (${Number(p.percentagemLucroRetalho).toFixed(1)}%)</td>
+        <td>${p.stockAtual} / min ${p.stockMinimo}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
 
-        document.getElementById('formEditarProduto').addEventListener('submit', e => {
-            e.preventDefault();
-            const id = document.getElementById('editProdutoId').value;
-            enviarJson(`/api/Produtos/${id}`, 'PUT', {
-                nome: document.getElementById('editNome').value,
-                categoriaId: parseInt(document.getElementById('editCategoriaId').value),
-                fornecedorId: parseInt(document.getElementById('editFornecedorId').value),
-                precoAquisicao: parseFloat(document.getElementById('editAquisicao').value),
-                precoGrosso: parseFloat(document.getElementById('editGrosso').value),
-                precoRetalho: parseFloat(document.getElementById('editRetalho').value),
-                pesoGramas: parseInt(document.getElementById('editPeso').value),
-                permitePersonalizacao: document.getElementById('editPermitePersonalizacao').checked,
-                stockMinimo: parseInt(document.getElementById('editStockMinimo').value)
-            }, () => {
-                mostrarAlerta('Produto atualizado com sucesso.');
-                mudarTab('operacoes');
-            });
-        });
+  function exportarHistoricoPeriodo() {
+    const periodo = document.getElementById('filtroPeriodoHistorico').value;
+    const url = periodo
+      ? `/api/Exportacao/historico-csv?periodo=${encodeURIComponent(periodo)}`
+      : '/api/Exportacao/historico-csv';
+    descarregarCsv(url, `historico_${periodo || 'completo'}.csv`);
+  }
 
-        document.getElementById('formFornecedor').addEventListener('submit', e => {
-            e.preventDefault();
-            enviarJson('/api/Fornecedores', 'POST', {
-                nome: document.getElementById('fornNome').value,
-                nif: document.getElementById('fornNif').value || null,
-                telefone: document.getElementById('fornTelefone').value || null,
-                email: document.getElementById('fornEmail').value || null
-            }, () => {
-                e.target.reset();
-                mostrarAlerta('Fornecedor registado com sucesso.');
-            });
-        });
+  async function descarregarCsv(endpoint, nomeFicheiro) {
+    const res = await fetch(`${API_BASE}${endpoint}`, { headers: authHeaders() });
+    if (!res.ok) {
+      mostrarAlerta('Não foi possível exportar o ficheiro CSV.', true);
+      return;
+    }
+    const blob = await res.blob();
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = nomeFicheiro;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
 
-        document.getElementById('formCliente').addEventListener('submit', e => {
-            e.preventDefault();
-            enviarJson('/api/Clientes', 'POST', {
-                nome: document.getElementById('cliNome').value,
-                nif: document.getElementById('cliNif').value || null,
-                telefone: document.getElementById('cliTelefone').value || null,
-                email: document.getElementById('cliEmail').value || null,
-                revendedor: document.getElementById('cliRevendedor').checked
-            }, () => {
-                e.target.reset();
-                mostrarAlerta('Cliente registado com sucesso.');
-            });
-        });
-
-        document.getElementById('formCategoria').addEventListener('submit', e => {
-            e.preventDefault();
-            enviarJson('/api/Categorias', 'POST', {
-                nome: document.getElementById('catNome').value,
-                descricao: document.getElementById('catDescricao').value || null,
-                ativa: true
-            }, () => {
-                e.target.reset();
-                mostrarAlerta('Categoria criada com sucesso.');
-            });
-        });
-
-        atualizarBarraSessao();
-        carregarDados();
-    </script>
+  // Arranque inicial
+  atualizarEstadoUI();
+  carregarProdutos();
+</script>
 </body>
 </html>

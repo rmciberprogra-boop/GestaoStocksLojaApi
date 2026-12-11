@@ -8,6 +8,7 @@ namespace GestaoStocksLojaApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Produces("application/json")]
 public class AuthController : ControllerBase
 {
     private readonly AuthService _authService;
@@ -18,43 +19,42 @@ public class AuthController : ControllerBase
     }
 
     /// <summary>
-    /// Autentica um utilizador (Cliente, Funcionaria ou Admin) e devolve um token JWT válido por 8 horas.
+    /// Autentica um utilizador (Admin, Funcionária ou Cliente) e devolve o token JWT.
     /// </summary>
     [HttpPost("login")]
     [AllowAnonymous]
     [EnableRateLimiting("LoginPolicy")]
+    [ProducesResponseType(typeof(RespostaLoginDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Login([FromBody] LoginDto dto, CancellationToken ct)
     {
         var resposta = await _authService.AutenticarAsync(dto, ct);
         if (resposta is null)
-            return Unauthorized(new { mensagem = "Credenciais inválidas ou utilizador inativo." });
+            return Unauthorized(new { mensagem = "E-mail ou palavra-passe inválidos." });
 
         return Ok(resposta);
     }
 
     /// <summary>
-    /// Regista uma nova conta pública de Cliente e cria a ficha correspondente na loja.
+    /// Registo público de uma nova conta de cliente na loja online.
     /// </summary>
     [HttpPost("registar-cliente")]
     [AllowAnonymous]
     [EnableRateLimiting("LoginPolicy")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> RegistarCliente([FromBody] RegistarClienteDto dto, CancellationToken ct)
     {
         try
         {
-            var criado = await _authService.RegistarClienteAsync(dto, ct);
-            return Created(string.Empty, new
+            var utilizador = await _authService.RegistarClienteAsync(dto, ct);
+            return Ok(new
             {
-                criado.Id,
-                criado.Nome,
-                criado.Email,
-                criado.Perfil,
-                mensagem = "Conta de cliente criada com sucesso."
+                mensagem = "Conta de cliente registada com sucesso.",
+                utilizador.Id,
+                utilizador.Nome,
+                utilizador.Email
             });
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { mensagem = ex.Message });
         }
         catch (InvalidOperationException ex)
         {
@@ -63,21 +63,25 @@ public class AuthController : ControllerBase
     }
 
     /// <summary>
-    /// Cria um novo utilizador da equipa (apenas acessível por perfil Admin).
+    /// Cria um utilizador interno da equipa ("Admin" ou "Funcionaria") — Exclusivo Admin.
     /// </summary>
-    [HttpPost("registar")]
+    [HttpPost("registar-equipa")]
     [Authorize(Policy = "ApenasAdmin")]
-    public async Task<IActionResult> Registar([FromBody] RegistarUtilizadorDto dto, CancellationToken ct)
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> RegistarEquipa([FromBody] RegistarUtilizadorDto dto, CancellationToken ct)
     {
         try
         {
-            var criado = await _authService.RegistarUtilizadorAsync(dto, ct);
-            return Created(string.Empty, new
+            var utilizador = await _authService.RegistarUtilizadorAsync(dto, ct);
+            return Ok(new
             {
-                criado.Id,
-                criado.Nome,
-                criado.Email,
-                criado.Perfil
+                mensagem = "Utilizador da equipa criado com sucesso.",
+                utilizador.Id,
+                utilizador.Nome,
+                utilizador.Email,
+                utilizador.Perfil
             });
         }
         catch (ArgumentException ex)

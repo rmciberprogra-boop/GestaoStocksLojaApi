@@ -10,7 +10,6 @@ namespace GestaoStocksLojaApi.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Produces("application/json")]
-[Authorize(Policy = "EquipaLoja")]
 public class ReposicoesController : ControllerBase
 {
     private readonly AppDbContext _context;
@@ -21,15 +20,17 @@ public class ReposicoesController : ControllerBase
     }
 
     /// <summary>
-    /// Consulta o histórico de reposições de stock, com filtros opcionais por datas, produto ou fornecedor (R09, R11).
+    /// Consulta o histórico de reposições e custos de compra (Exclusivo Admin).
     /// </summary>
     [HttpGet]
+    [Authorize(Policy = "ApenasAdmin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<object>>> GetAll(
         [FromQuery] DateTime? dataInicio = null,
         [FromQuery] DateTime? dataFim = null,
         [FromQuery] int? produtoId = null,
-        [FromQuery] int? fornecedorId = null)
+        [FromQuery] int? fornecedorId = null,
+        CancellationToken ct = default)
     {
         var query = _context.Reposicoes
             .AsNoTracking()
@@ -62,18 +63,19 @@ public class ReposicoesController : ControllerBase
                 r.CustoUnitario,
                 CustoTotal = r.CustoUnitario * r.Quantidade
             })
-            .ToListAsync();
+            .ToListAsync(ct);
 
         return Ok(reposicoes);
     }
 
     /// <summary>
-    /// Obtém os detalhes de uma reposição específica pelo seu ID.
+    /// Obtém os detalhes de uma reposição específica pelo seu ID (Exclusivo Admin).
     /// </summary>
     [HttpGet("{id:int}")]
+    [Authorize(Policy = "ApenasAdmin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<object>> GetById(int id)
+    public async Task<ActionResult<object>> GetById(int id, CancellationToken ct = default)
     {
         var reposicao = await _context.Reposicoes
             .AsNoTracking()
@@ -91,7 +93,7 @@ public class ReposicoesController : ControllerBase
                 r.CustoUnitario,
                 CustoTotal = r.CustoUnitario * r.Quantidade
             })
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(ct);
 
         return reposicao is null
             ? NotFound(new { mensagem = $"Reposição com ID {id} não encontrada." })
@@ -99,27 +101,34 @@ public class ReposicoesController : ControllerBase
     }
 
     /// <summary>
-    /// Regista uma entrada/reposição de stock e soma automaticamente a quantidade ao produto (R06, R07).
+    /// Regista uma entrada de stock (Admin e Funcionária).
+    /// Apenas o Admin pode alterar o custo unitário de aquisição ou visualizar valores de custo.
     /// </summary>
     [HttpPost]
+    [Authorize(Policy = "EquipaLoja")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<object>> RegistarReposicao([FromBody] CriarReposicaoDto dto)
+    public async Task<ActionResult<object>> RegistarReposicao([FromBody] CriarReposicaoDto dto, CancellationToken ct = default)
     {
-        var produto = await _context.Produtos.FindAsync(dto.ProdutoId);
+        bool isAdmin = User.IsInRole("Admin");
+
+        var produto = await _context.Produtos.FindAsync(new object[] { dto.ProdutoId }, ct);
         if (produto is null)
             return NotFound(new { mensagem = $"Produto com ID {dto.ProdutoId} não encontrado." });
 
         int fornecedorIdAplicado = dto.FornecedorId ?? produto.FornecedorId;
 
-        var fornecedor = await _context.Fornecedores.FindAsync(fornecedorIdAplicado);
+        var fornecedor = await _context.Fornecedores.FindAsync(new object[] { fornecedorIdAplicado }, ct);
         if (fornecedor is null)
             return NotFound(new { mensagem = $"Fornecedor com ID {fornecedorIdAplicado} não encontrado." });
 
-        decimal custoAplicado = dto.CustoUnitario ?? produto.PrecoAquisicao;
+        // Funcionária não pode alterar o custo de aquisição base do produto
+        decimal custoAplicado = (isAdmin && dto.CustoUnitario.HasValue)
+            ? dto.CustoUnitario.Value
+            : produto.PrecoAquisicao;
 
-        await using var transaction = await _context.Database.BeginTransactionAsync();
+        await using var transaction = await _context.Database.BeginTransactionAsync(ct);
 
         try
         {
@@ -133,14 +142,29 @@ public class ReposicoesController : ControllerBase
             };
 
             produto.StockAtual += dto.Quantidade;
-            if (dto.CustoUnitario.HasValue)
+            if (isAdmin && dto.CustoUnitario.HasValue)
                 produto.PrecoAquisicao = dto.CustoUnitario.Value;
 
             _context.Reposicoes.Add(reposicao);
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
+            await _context.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
 
-            var resultado = new
+            if (!isAdmin)
+            {
+                return Ok(new
+                {
+                    Mensagem = "Entrada de stock registada com sucesso.",
+                    ReposicaoId = reposicao.Id,
+                    DataReposicao = reposicao.DataReposicao,
+                    Produto = produto.Nome,
+                    Referencia = produto.Referencia,
+                    Fornecedor = fornecedor.Nome,
+                    QuantidadeAdicionada = reposicao.Quantidade,
+                    StockAtualizado = produto.StockAtual
+                });
+            }
+
+            return CreatedAtAction(nameof(GetById), new { id = reposicao.Id }, new
             {
                 Mensagem = "Reposição registada e stock atualizado com sucesso.",
                 ReposicaoId = reposicao.Id,
@@ -152,13 +176,59 @@ public class ReposicoesController : ControllerBase
                 CustoUnitario = reposicao.CustoUnitario,
                 CustoTotal = reposicao.CustoUnitario * reposicao.Quantidade,
                 StockAtualizado = produto.StockAtual
-            };
-
-            return CreatedAtAction(nameof(GetById), new { id = reposicao.Id }, resultado);
+            });
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            await transaction.RollbackAsync(ct);
+            return Conflict(new { mensagem = "O stock deste produto foi alterado em simultâneo. Tente novamente." });
         }
         catch
         {
-            await transaction.RollbackAsync();
+            await transaction.RollbackAsync(ct);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Estorna uma reposição registada por engano e abate as unidades ao stock (Exclusivo Admin).
+    /// </summary>
+    [HttpDelete("{id:int}")]
+    [Authorize(Policy = "ApenasAdmin")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct = default)
+    {
+        var reposicao = await _context.Reposicoes
+            .Include(r => r.Produto)
+            .FirstOrDefaultAsync(r => r.Id == id, ct);
+
+        if (reposicao is null)
+            return NotFound(new { mensagem = $"Reposição com ID {id} não encontrada." });
+
+        if (reposicao.Produto != null && reposicao.Produto.StockAtual < reposicao.Quantidade)
+            return BadRequest(new
+            {
+                mensagem = $"Não é possível estornar esta reposição porque parte das unidades já foi vendida (Stock atual: {reposicao.Produto.StockAtual}, Reposição: {reposicao.Quantidade})."
+            });
+
+        await using var transaction = await _context.Database.BeginTransactionAsync(ct);
+
+        try
+        {
+            if (reposicao.Produto != null)
+                reposicao.Produto.StockAtual -= reposicao.Quantidade;
+
+            _context.Reposicoes.Remove(reposicao);
+            await _context.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+
+            return NoContent();
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
             throw;
         }
     }

@@ -9,7 +9,9 @@ public class ExpiracaoEncomendasWorker : BackgroundService
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<ExpiracaoEncomendasWorker> _logger;
 
-    public ExpiracaoEncomendasWorker(IServiceScopeFactory scopeFactory, ILogger<ExpiracaoEncomendasWorker> logger)
+    public ExpiracaoEncomendasWorker(
+        IServiceScopeFactory scopeFactory,
+        ILogger<ExpiracaoEncomendasWorker> logger)
     {
         _scopeFactory = scopeFactory;
         _logger = logger;
@@ -17,70 +19,71 @@ public class ExpiracaoEncomendasWorker : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(5));
+        _logger.LogInformation("Worker de expiração de encomendas (48h) iniciado.");
 
-        while (!stoppingToken.IsCancellationRequested &&
-               await timer.WaitForNextTickAsync(stoppingToken))
+        while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
-                await ProcessarEncomendasExpiradasAsync(stoppingToken);
+                await ProcessarExpiracoesAsync(stoppingToken);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Erro inesperado ao processar encomendas expiradas após 48 horas.");
+                _logger.LogError(ex, "Erro ao processar encomendas expiradas após 48h.");
             }
+
+            await Task.Delay(TimeSpan.FromMinutes(5), stoppingToken);
         }
     }
 
-    private async Task ProcessarEncomendasExpiradasAsync(CancellationToken ct)
+    private async Task ProcessarExpiracoesAsync(CancellationToken ct)
     {
         using var scope = _scopeFactory.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        var agoraUtc = DateTime.UtcNow;
+        var agora = DateTime.UtcNow;
 
-        var expiradas = await context.Encomendas
+        var encomendasExpiradas = await db.Encomendas
             .Include(e => e.Itens)
-            .Where(e =>
-                (e.Estado == EstadoEncomenda.AguardaSinal50 || e.Estado == EstadoEncomenda.SinalPagoAguardaValidacao)
-                && e.ExpiraEmUtc <= agoraUtc)
-            .OrderBy(e => e.ExpiraEmUtc)
-            .Take(50)
+            .ThenInclude(i => i.Produto)
+            .Where(e => e.Estado == EstadoEncomenda.AguardaSinal50 && e.ExpiraEmUtc <= agora)
             .ToListAsync(ct);
 
-        if (expiradas.Count == 0)
+        if (encomendasExpiradas.Count == 0)
             return;
 
-        foreach (var encomenda in expiradas)
-        {
-            await using var transaction = await context.Database.BeginTransactionAsync(ct);
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
 
-            try
+        try
+        {
+            foreach (var encomenda in encomendasExpiradas)
             {
                 foreach (var item in encomenda.Itens)
                 {
-                    var produto = await context.Produtos.FirstOrDefaultAsync(p => p.Id == item.ProdutoId, ct);
-                    if (produto is not null)
+                    if (item.Produto != null)
                     {
-                        produto.StockAtual += item.Quantidade;
+                        item.Produto.StockAtual += item.Quantidade;
                     }
                 }
 
                 encomenda.Estado = EstadoEncomenda.ExpiradaStockReposto;
 
-                await context.SaveChangesAsync(ct);
-                await transaction.CommitAsync(ct);
-
                 _logger.LogInformation(
-                    "Encomenda {EncomendaId} expirada (>48h). Stock reposto para {Cliente} ({Email}).",
-                    encomenda.Id, encomenda.NomeCliente, encomenda.EmailCliente);
+                    "Encomenda {EncomendaId} expirada após 48h sem pagamento/validação. Stock reposto.",
+                    encomenda.Id);
             }
-            catch (Exception ex)
-            {
-                await transaction.RollbackAsync(ct);
-                _logger.LogError(ex, "Falha ao repor stock da encomenda expirada {EncomendaId}.", encomenda.Id);
-            }
+
+            await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
+            throw;
         }
     }
 }

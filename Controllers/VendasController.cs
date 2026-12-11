@@ -11,7 +11,6 @@ namespace GestaoStocksLojaApi.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Produces("application/json")]
-[Authorize(Policy = "EquipaLoja")]
 public class VendasController : ControllerBase
 {
     private readonly AppDbContext _context;
@@ -22,16 +21,18 @@ public class VendasController : ControllerBase
     }
 
     /// <summary>
-    /// Consulta o histórico de vendas efetuadas, com filtros opcionais por datas, tipo, produto ou cliente (R09, R11).
+    /// Consulta o histórico de vendas efetuadas (Exclusivo Admin).
     /// </summary>
     [HttpGet]
+    [Authorize(Policy = "ApenasAdmin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<object>>> GetAll(
         [FromQuery] DateTime? dataInicio = null,
         [FromQuery] DateTime? dataFim = null,
         [FromQuery] TipoVenda? tipoVenda = null,
         [FromQuery] int? produtoId = null,
-        [FromQuery] int? clienteId = null)
+        [FromQuery] int? clienteId = null,
+        CancellationToken ct = default)
     {
         var query = _context.Vendas
             .AsNoTracking()
@@ -68,18 +69,19 @@ public class VendasController : ControllerBase
                 v.PrecoUnitarioAplicado,
                 v.ValorTotal
             })
-            .ToListAsync();
+            .ToListAsync(ct);
 
         return Ok(vendas);
     }
 
     /// <summary>
-    /// Obtém os detalhes de uma venda específica pelo seu ID.
+    /// Obtém os detalhes de uma venda específica pelo seu ID (Exclusivo Admin).
     /// </summary>
     [HttpGet("{id:int}")]
+    [Authorize(Policy = "ApenasAdmin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<object>> GetById(int id)
+    public async Task<ActionResult<object>> GetById(int id, CancellationToken ct = default)
     {
         var venda = await _context.Vendas
             .AsNoTracking()
@@ -98,7 +100,7 @@ public class VendasController : ControllerBase
                 v.PrecoUnitarioAplicado,
                 v.ValorTotal
             })
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(ct);
 
         return venda is null
             ? NotFound(new { mensagem = $"Venda com ID {id} não encontrada." })
@@ -106,25 +108,26 @@ public class VendasController : ControllerBase
     }
 
     /// <summary>
-    /// Regista uma venda (Retalho ou Grosso), valida o stock disponível e abate automaticamente a quantidade (R04, R05).
+    /// Regista uma venda (Retalho ou Grosso) e abate automaticamente o stock (Admin e Funcionária).
     /// </summary>
     [HttpPost]
+    [Authorize(Policy = "EquipaLoja")]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<object>> RegistarVenda([FromBody] CriarVendaDto dto)
+    public async Task<ActionResult<object>> RegistarVenda([FromBody] CriarVendaDto dto, CancellationToken ct = default)
     {
         if (!Enum.IsDefined(typeof(TipoVenda), dto.TipoVenda))
             return BadRequest(new { mensagem = "Tipo de venda inválido. Use 'Retalho' (1) ou 'Grosso' (2)." });
 
-        var produto = await _context.Produtos.FindAsync(dto.ProdutoId);
+        var produto = await _context.Produtos.FindAsync(new object[] { dto.ProdutoId }, ct);
         if (produto is null)
             return NotFound(new { mensagem = $"Produto com ID {dto.ProdutoId} não encontrado." });
 
         Cliente? cliente = null;
         if (dto.ClienteId.HasValue)
         {
-            cliente = await _context.Clientes.FindAsync(dto.ClienteId.Value);
+            cliente = await _context.Clientes.FindAsync(new object[] { dto.ClienteId.Value }, ct);
             if (cliente is null)
                 return NotFound(new { mensagem = $"Cliente com ID {dto.ClienteId.Value} não encontrado." });
         }
@@ -148,7 +151,7 @@ public class VendasController : ControllerBase
             ? produto.PrecoGrosso
             : produto.PrecoRetalho;
 
-        await using var transaction = await _context.Database.BeginTransactionAsync();
+        await using var transaction = await _context.Database.BeginTransactionAsync(ct);
 
         try
         {
@@ -166,8 +169,8 @@ public class VendasController : ControllerBase
             produto.StockAtual -= dto.Quantidade;
 
             _context.Vendas.Add(venda);
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
+            await _context.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
 
             var resultado = new
             {
@@ -187,9 +190,50 @@ public class VendasController : ControllerBase
 
             return CreatedAtAction(nameof(GetById), new { id = venda.Id }, resultado);
         }
+        catch (DbUpdateConcurrencyException)
+        {
+            await transaction.RollbackAsync(ct);
+            return Conflict(new { mensagem = "O stock deste produto foi alterado em simultâneo. Tente registar novamente." });
+        }
         catch
         {
-            await transaction.RollbackAsync();
+            await transaction.RollbackAsync(ct);
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Anula uma venda registada por engano e repõe automaticamente o stock do artigo (Exclusivo Admin).
+    /// </summary>
+    [HttpDelete("{id:int}")]
+    [Authorize(Policy = "ApenasAdmin")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct = default)
+    {
+        var venda = await _context.Vendas
+            .Include(v => v.Produto)
+            .FirstOrDefaultAsync(v => v.Id == id, ct);
+
+        if (venda is null)
+            return NotFound(new { mensagem = $"Venda com ID {id} não encontrada." });
+
+        await using var transaction = await _context.Database.BeginTransactionAsync(ct);
+
+        try
+        {
+            if (venda.Produto != null)
+                venda.Produto.StockAtual += venda.Quantidade;
+
+            _context.Vendas.Remove(venda);
+            await _context.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+
+            return NoContent();
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
             throw;
         }
     }
