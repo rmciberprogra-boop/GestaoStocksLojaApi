@@ -110,6 +110,7 @@ public class EncomendasController : ControllerBase
                 e.ExpiraEmUtc,
                 e.ValidadaEmUtc,
                 e.ValidadaPorUtilizador,
+                e.CodigoRastreioCtt,
                 Itens = e.Itens.Select(i => new
                 {
                     Produto = i.Produto != null ? i.Produto.Nome : string.Empty,
@@ -127,7 +128,7 @@ public class EncomendasController : ControllerBase
     }
 
     /// <summary>
-    /// Permite ao cliente consultar o estado e os valores da encomenda pelo seu GUID.
+    /// Permite ao cliente consultar o estado, código de rastreio CTT e valores da encomenda pelo seu GUID.
     /// </summary>
     [HttpGet("{id:guid}/estado")]
     [AllowAnonymous]
@@ -148,6 +149,7 @@ public class EncomendasController : ControllerBase
             enc.Id,
             enc.NomeCliente,
             enc.Estado,
+            enc.CodigoRastreioCtt,
             enc.SubtotalArtigos,
             enc.AcrescimoPersonalizacao,
             enc.PortesCtt,
@@ -248,14 +250,17 @@ public class EncomendasController : ControllerBase
     }
 
     /// <summary>
-    /// Conclui uma encomenda em produção (enviada) e regista automaticamente os itens na tabela Vendas.
+    /// Conclui uma encomenda em produção (enviada), guarda o código CTT opcional e regista automaticamente os itens na tabela Vendas.
     /// </summary>
     [HttpPost("{id:guid}/concluir")]
     [Authorize(Policy = "EquipaLoja")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> ConcluirEnvio(Guid id, CancellationToken ct)
+    public async Task<IActionResult> ConcluirEnvio(
+        Guid id,
+        [FromQuery] string? codigoRastreioCtt = null,
+        CancellationToken ct = default)
     {
         var encomenda = await _context.Encomendas
             .Include(e => e.Itens)
@@ -296,8 +301,11 @@ public class EncomendasController : ControllerBase
                 });
             }
 
+            if (!string.IsNullOrWhiteSpace(codigoRastreioCtt))
+                encomenda.CodigoRastreioCtt = codigoRastreioCtt.Trim().ToUpperInvariant();
+
             encomenda.Estado = EstadoEncomenda.EnviadaConcluida;
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
 
             return Ok(new { mensagem = "Encomenda concluída/enviada e registada no histórico de vendas." });
@@ -344,7 +352,7 @@ public class EncomendasController : ControllerBase
             }
 
             encomenda.Estado = EstadoEncomenda.CanceladaManualmente;
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
 
             return Ok(new { mensagem = "Encomenda cancelada manualmente e stock devolvido ao inventário." });

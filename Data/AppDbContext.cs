@@ -19,6 +19,9 @@ public class AppDbContext : DbContext
     public DbSet<ItemEncomenda> ItensEncomenda => Set<ItemEncomenda>();
     public DbSet<UtilizadorLoja> UtilizadoresLoja => Set<UtilizadorLoja>();
 
+    public DbSet<DesignPersonalizacao> DesignsPersonalizacao => Set<DesignPersonalizacao>();
+    public DbSet<TrabalhoConcluido> TrabalhosConcluidos => Set<TrabalhoConcluido>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

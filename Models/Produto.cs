@@ -14,7 +14,11 @@ public class Produto
 
     [Required(ErrorMessage = "O nome do produto é obrigatório.")]
     [MaxLength(150, ErrorMessage = "O nome não pode exceder 150 caracteres.")]
+   
     public string Nome { get; set; } = string.Empty;
+    [MaxLength(300)]
+    public string? ImagemUrl { get; set; }
+
 
     [Column(TypeName = "decimal(18,2)")]
     [Range(0.01, double.MaxValue, ErrorMessage = "O preço de aquisição deve ser superior a zero.")]

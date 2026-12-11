@@ -17,7 +17,7 @@ namespace GestaoStocksLojaApi.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -80,6 +80,39 @@ namespace GestaoStocksLojaApi.Migrations
                     b.ToTable("Clientes");
                 });
 
+            modelBuilder.Entity("GestaoStocksLojaApi.Models.DesignPersonalizacao", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Categoria")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime>("CriadoEmUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ImagemUrl")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DesignsPersonalizacao");
+                });
+
             modelBuilder.Entity("GestaoStocksLojaApi.Models.Encomenda", b =>
                 {
                     b.Property<Guid>("Id")
@@ -98,6 +131,10 @@ namespace GestaoStocksLojaApi.Migrations
                         .IsRequired()
                         .HasMaxLength(15)
                         .HasColumnType("character varying(15)");
+
+                    b.Property<string>("CodigoRastreioCtt")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
 
                     b.Property<DateTime>("CriadaEmUtc")
                         .HasColumnType("timestamp with time zone");
@@ -244,6 +281,10 @@ namespace GestaoStocksLojaApi.Migrations
                     b.Property<int>("FornecedorId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("ImagemUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
                     b.Property<string>("Nome")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -323,6 +364,36 @@ namespace GestaoStocksLojaApi.Migrations
                     b.HasIndex("ProdutoId");
 
                     b.ToTable("Reposicoes");
+                });
+
+            modelBuilder.Entity("GestaoStocksLojaApi.Models.TrabalhoConcluido", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DataPublicacaoUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Descricao")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ImagemUrl")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TrabalhosConcluidos");
                 });
 
             modelBuilder.Entity("GestaoStocksLojaApi.Models.UtilizadorLoja", b =>

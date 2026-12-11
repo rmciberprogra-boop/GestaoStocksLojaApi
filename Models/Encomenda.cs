@@ -59,6 +59,9 @@ public class Encomenda
     [MaxLength(100)]
     public string? ValidadaPorUtilizador { get; set; }
 
+    [MaxLength(40)]
+    public string? CodigoRastreioCtt { get; set; }
+
     // Lista de artigos incluídos nesta encomenda
     public ICollection<ItemEncomenda> Itens { get; set; } = new List<ItemEncomenda>();
 }

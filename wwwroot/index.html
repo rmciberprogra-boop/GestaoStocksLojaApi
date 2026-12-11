@@ -31,7 +31,7 @@
     header {
       background: var(--primary);
       color: #fff;
-      padding: 1rem 1.5rem;
+      padding: 0.85rem 1.5rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -41,8 +41,179 @@
 
     header h1 {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       letter-spacing: 0.3px;
+    }
+
+    /* Banner de Apresentação com Fundo Desfocado */
+    .hero-banner {
+      position: relative;
+      overflow: hidden;
+      min-height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem 1rem;
+      color: #fff;
+      background: #1e293b;
+    }
+
+    .hero-bg-blur {
+      position: absolute;
+      inset: -25px;
+      background-image: url('/logo-atelier.jpg');
+      background-size: cover;
+      background-position: center;
+      filter: blur(14px) brightness(0.55);
+      transform: scale(1.08);
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .hero-logo-wrap {
+      position: relative;
+      width: 135px;
+      height: 135px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .hero-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .hero-content h2 {
+      margin: 0;
+      font-size: 1.6rem;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .hero-content p {
+      margin: 0;
+      font-size: 0.96rem;
+      color: #f1f5f9;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Proteção Anti-Cópia nas Imagens do Catálogo e Galeria */
+    .protected-img-box {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .protected-img-box img {
+      display: block;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .protected-img-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: transparent;
+    }
+
+    .thumb-artigo {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .galeria-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    .galeria-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .galeria-card .protected-img-box {
+      width: 100%;
+      height: 210px;
+      background: #f8fafc;
+    }
+
+    .galeria-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .galeria-card-body {
+      padding: 0.75rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .design-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 0.35rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    .design-option {
+      border: 2px solid transparent;
+      border-radius: 6px;
+      padding: 0.25rem;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+    }
+
+    .design-option.selected {
+      border-color: var(--accent);
+      background: #ccfbf1;
+    }
+
+    .design-option img {
+      width: 100%;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 4px;
+      pointer-events: none;
     }
 
     .auth-bar {
@@ -96,7 +267,7 @@
     }
 
     main {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 1.5rem auto;
       padding: 0 1rem;
     }
@@ -106,7 +277,7 @@
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
       gap: 1.25rem;
       margin-bottom: 1.25rem;
     }
@@ -128,7 +299,7 @@
 
     .form-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 0.75rem;
       margin-bottom: 0.75rem;
     }
@@ -150,7 +321,12 @@
       font-family: inherit;
     }
 
-    input[type="checkbox"] {
+    input:disabled {
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    input[type="checkbox"], input[type="radio"] {
       width: auto;
       margin-right: 0.4rem;
     }
@@ -195,9 +371,7 @@
       color: #334155;
     }
 
-    .table-wrap {
-      overflow-x: auto;
-    }
+    .table-wrap { overflow-x: auto; }
 
     .alert {
       padding: 0.75rem 1rem;
@@ -216,7 +390,7 @@
     .actions-cell { display: flex; flex-wrap: wrap; gap: 0.35rem; }
   </style>
 </head>
-<body>
+<body oncontextmenu="if(event.target.closest('.protected-img-box, .hero-logo-wrap')) return false;">
 
 <header>
   <h1>Liliana e Rui Atelier — Loja &amp; Gestão de Stocks</h1>
@@ -227,11 +401,25 @@
   </div>
 </header>
 
+<!-- Banner de Apresentação com Fundo Desfocado -->
+<section class="hero-banner">
+  <div class="hero-bg-blur"></div>
+  <div class="hero-content">
+    <div class="hero-logo-wrap">
+      <img src="/logo-atelier.jpg" alt="Liliana & Rui Atelier" draggable="false" />
+      <div class="protected-img-shield"></div>
+    </div>
+    <h2>Liliana &amp; Rui Atelier</h2>
+    <p>Personalização criativa em Sublimação, Gravação a Laser e DTF — Peças únicas feitas à tua medida.</p>
+  </div>
+</section>
+
 <nav class="tabs">
   <button class="active" data-tab="tab-loja" onclick="mudarTab('tab-loja')">Loja Online &amp; Encomendas</button>
+  <button data-tab="tab-trabalhos" onclick="mudarTab('tab-trabalhos')">Trabalhos Concluídos</button>
   <button data-tab="tab-conta" onclick="mudarTab('tab-conta')">Conta / Login</button>
   <button id="navEquipa" class="hidden" data-tab="tab-equipa" onclick="mudarTab('tab-equipa')">Operações Equipa (Encomendas &amp; Balcão)</button>
-  <button id="navAdmin" class="hidden" data-tab="tab-admin" onclick="mudarTab('tab-admin')">Administração &amp; Relatórios</button>
+  <button id="navAdmin" class="hidden" data-tab="tab-admin" onclick="mudarTab('tab-admin')">Administração &amp; Galeria</button>
 </nav>
 
 <main>
@@ -254,6 +442,7 @@
         <table>
           <thead>
             <tr>
+              <th>Imagem</th>
               <th>Ref.</th>
               <th>Artigo</th>
               <th>Categoria</th>
@@ -273,7 +462,7 @@
       <!-- Formulário de Encomenda -->
       <div class="card">
         <h2>Fazer Encomenda Online (Sinal 50% MB WAY)</h2>
-        <p class="muted">Os artigos personalizados têm acréscimo de 20%. Os portes CTT são calculados automaticamente pelo peso total. O stock fica reservado durante 48 horas.</p>
+        <p class="muted">Os artigos personalizados têm acréscimo de 20%. Os portes CTT são calculados pelo peso total (0,00 € se escolher recolha no Atelier). Reserva válida por 48 horas.</p>
         <form id="formEncomenda" onsubmit="submeterEncomenda(event)">
           <div class="form-row">
             <div>
@@ -291,14 +480,35 @@
               <input type="checkbox" id="encPersonalizado" onchange="toggleCamposArte()" />
               <span>Pretendo personalização neste artigo (+20%)</span>
             </label>
+
             <div id="camposArte" class="hidden" style="margin-top:0.65rem;">
-              <div style="margin-bottom:0.5rem;">
-                <label for="encNotasPersonalizacao">Texto / Instruções de gravação ou sublimação</label>
-                <textarea id="encNotasPersonalizacao" rows="2" maxlength="500" placeholder="Ex: Nome 'Leonor', letra cursiva, frente e verso..."></textarea>
+              <div style="display:flex; gap:1rem; margin-bottom:0.6rem; flex-wrap:wrap;">
+                <label style="display:flex; align-items:center; cursor:pointer;">
+                  <input type="radio" name="tipoArteCliente" value="catalogo" checked onchange="alternarModoArteCliente()" />
+                  <span>Escolher um design do Atelier</span>
+                </label>
+                <label style="display:flex; align-items:center; cursor:pointer;">
+                  <input type="radio" name="tipoArteCliente" value="upload" onchange="alternarModoArteCliente()" />
+                  <span>Carregar a minha própria imagem</span>
+                </label>
               </div>
-              <div>
-                <label for="encFicheiroArte">Logótipo ou fotografia (JPG, PNG, WEBP, SVG, PDF — máx. 10 MB)</label>
+
+              <!-- Opção A: Escolher Design Disponível do Atelier -->
+              <div id="modoDesignCatalogo" style="margin-bottom:0.65rem;">
+                <label>Seleciona uma das imagens disponíveis do Atelier:</label>
+                <input type="hidden" id="encDesignSelecionadoUrl" />
+                <div id="gridDesignsCliente" class="design-picker-grid"></div>
+              </div>
+
+              <!-- Opção B: Cliente carrega a sua própria imagem -->
+              <div id="modoDesignUpload" class="hidden" style="margin-bottom:0.65rem;">
+                <label for="encFicheiroArte">Carregar a tua fotografia ou logótipo (JPG, PNG, WEBP, SVG, PDF — máx. 10 MB)</label>
                 <input type="file" id="encFicheiroArte" accept=".jpg,.jpeg,.png,.webp,.svg,.pdf" />
+              </div>
+
+              <div>
+                <label for="encNotasPersonalizacao">Texto / Dedicatória / Instruções de gravação</label>
+                <textarea id="encNotasPersonalizacao" rows="2" maxlength="500" placeholder="Ex: Nome 'Leonor', letra cursiva, frente e verso..."></textarea>
               </div>
             </div>
           </div>
@@ -326,8 +536,15 @@
           </div>
 
           <div style="margin-bottom:0.75rem;">
-            <label for="encMorada">Morada Completa de Envio *</label>
+            <label for="encMorada">Morada Completa *</label>
             <input type="text" id="encMorada" required maxlength="250" />
+          </div>
+
+          <div style="margin-bottom:0.75rem; padding:0.65rem; background:#f8fafc; border:1px solid var(--border); border-radius:6px;">
+            <label style="display:flex; align-items:center; cursor:pointer; margin:0;">
+              <input type="checkbox" id="encLevantamentoMao" />
+              <span>Recolha no Atelier (sem custos de envio CTT — 0,00 €)</span>
+            </label>
           </div>
 
           <button type="submit" id="btnSubmeterEncomenda" class="btn">Confirmar Encomenda</button>
@@ -339,7 +556,7 @@
       <!-- Consultar Estado / Sinalizar MB WAY -->
       <div class="card">
         <h2>Acompanhar Encomenda &amp; Confirmar Sinal MB WAY</h2>
-        <p class="muted">Introduz o código (ID) da tua encomenda para consultar o estado ou avisar que já transferiste os 50% por MB WAY.</p>
+        <p class="muted">Introduz o código (ID) da tua encomenda para consultar o estado, o registo CTT ou avisar que já transferiste os 50% por MB WAY.</p>
         <div class="form-row">
           <div>
             <label for="consultaEncomendaId">ID da Encomenda (GUID)</label>
@@ -351,6 +568,20 @@
         </div>
         <div id="resultadoConsultaEncomenda"></div>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= SECÇÃO: TRABALHOS CONCLUÍDOS ================= -->
+  <section id="tab-trabalhos" class="section">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <div>
+          <h2 style="margin-bottom:0.2rem;">Portfólio — Trabalhos Concluídos</h2>
+          <p class="muted" style="margin:0;">Alguns dos projetos personalizados realizados no Liliana &amp; Rui Atelier.</p>
+        </div>
+        <button class="btn btn-sm btn-secondary" onclick="carregarTrabalhosPublicos()">Atualizar Galeria</button>
+      </div>
+      <div id="gridTrabalhosPublicos" class="galeria-grid"></div>
     </div>
   </section>
 
@@ -405,7 +636,7 @@
     </div>
   </section>
 
-  <!-- ================= SECÇÃO 3: OPERAÇÕES EQUIPA (ADMIN + FUNCIONÁRIA) ================= -->
+  <!-- ================= SECÇÃO 3: OPERAÇÕES EQUIPA ================= -->
   <section id="tab-equipa" class="section">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
@@ -442,7 +673,6 @@
     </div>
 
     <div class="grid-2">
-      <!-- Registar Venda Balcão -->
       <div class="card">
         <h2>Registar Venda ao Balcão</h2>
         <form onsubmit="registarVendaBalcao(event)">
@@ -473,7 +703,6 @@
         </form>
       </div>
 
-      <!-- Registar Entrada de Stock -->
       <div class="card">
         <h2>Registar Entrada / Reposição de Stock</h2>
         <form onsubmit="registarReposicao(event)">
@@ -503,8 +732,300 @@
     </div>
   </section>
 
-  <!-- ================= SECÇÃO 4: ADMINISTRAÇÃO & RELATÓRIOS ================= -->
+  <!-- ================= SECÇÃO 4: ADMINISTRAÇÃO & GALERIA ================= -->
   <section id="tab-admin" class="section">
+    <!-- Gestão de Designs de Personalização e Trabalhos Concluídos (com Marca d'Água Automática) -->
+    <div class="grid-2">
+      <div class="card">
+        <h2>Designs de Personalização à Escolha (Marca d'Água Automática)</h2>
+        <p class="muted">As imagens carregadas aqui recebem automaticamente a marca d'água <strong>© Liliana &amp; Rui Atelier</strong> e ficam disponíveis para os clientes escolherem.</p>
+        <form onsubmit="carregarNovoDesignAdmin(event)">
+          <div class="form-row">
+            <div>
+              <label for="designTitulo">Título do Design *</label>
+              <input type="text" id="designTitulo" required maxlength="120" placeholder="Ex: Moldura Dia da Mãe Floral" />
+            </div>
+            <div>
+              <label for="designCategoria">Tema / Categoria</label>
+              <input type="text" id="designCategoria" maxlength="80" placeholder="Ex: Família, Casamento, Batizado" />
+            </div>
+          </div>
+          <div style="margin-bottom:0.75rem;">
+            <label for="designFicheiro">Ficheiro de Imagem (JPG, PNG, WEBP) *</label>
+            <input type="file" id="designFicheiro" accept=".jpg,.jpeg,.png,.webp" required />
+          </div>
+          <button type="submit" class="btn">Carregar Design com Marca d'Água</button>
+        </form>
+        <div id="gridDesignsAdmin" class="galeria-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Publicar Trabalho Concluído (Portfólio)</h2>
+        <p class="muted">Mostra aos clientes peças já concluídas. A imagem é protegida e recebe marca d'água automática no servidor.</p>
+        <form onsubmit="carregarNovoTrabalhoAdmin(event)">
+          <div style="margin-bottom:0.75rem;">
+            <label for="trabalhoTitulo">Título do Trabalho *</label>
+            <input type="text" id="trabalhoTitulo" required maxlength="120" placeholder="Ex: Árvore da Vida em MDF 3mm Personalizada" />
+          </div>
+          <div style="margin-bottom:0.75rem;">
+            <label for="trabalhoDescricao">Descrição (opcional)</label>
+            <input type="text" id="trabalhoDescricao" maxlength="500" placeholder="Ex: Corte e gravação a laser com corações gravados" />
+          </div>
+          <div style="margin-bottom:0.75rem;">
+            <label for="trabalhoFicheiro">Fotografia do Trabalho (JPG, PNG, WEBP) *</label>
+            <input type="file" id="trabalhoFicheiro" accept=".jpg,.jpeg,.png,.webp" required />
+          </div>
+          <button type="submit" class="btn btn-info">Publicar no Portfólio</button>
+        </form>
+        <div id="gridTrabalhosAdmin" class="galeria-grid"></div>
+      </div>
+    </div>
+
+    <!-- Gestão de Categorias e Produtos -->
+    <div class="grid-2">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+          <h2 id="tituloFormCategoria" style="margin:0;">Nova Categoria</h2>
+          <button type="button" id="btnCancelarEdicaoCategoria" class="btn btn-sm btn-secondary hidden" onclick="limparFormCategoria()">Cancelar Edição</button>
+        </div>
+        <form id="formCategoriaAdmin" onsubmit="guardarCategoriaAdmin(event)">
+          <input type="hidden" id="catEditId" />
+          <div class="form-row">
+            <div>
+              <label for="catNome">Nome da Categoria *</label>
+              <input type="text" id="catNome" required maxlength="80" />
+            </div>
+            <div style="display:flex; align-items:flex-end; padding-bottom:0.45rem;">
+              <label style="display:flex; align-items:center; cursor:pointer; margin:0;">
+                <input type="checkbox" id="catAtiva" checked />
+                <span>Categoria Ativa</span>
+              </label>
+            </div>
+          </div>
+          <div style="margin-bottom:0.75rem;">
+            <label for="catDescricao">Descrição (opcional)</label>
+            <input type="text" id="catDescricao" maxlength="250" />
+          </div>
+          <button type="submit" id="btnGuardarCategoria" class="btn">Guardar Categoria</button>
+        </form>
+
+        <div class="table-wrap" style="margin-top:1rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Descrição</th>
+                <th>Estado</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyCategoriasAdmin"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+          <h2 id="tituloFormProduto" style="margin:0;">Novo Produto</h2>
+          <button type="button" id="btnCancelarEdicaoProduto" class="btn btn-sm btn-secondary hidden" onclick="limparFormProduto()">Cancelar Edição</button>
+        </div>
+        <form id="formProdutoAdmin" onsubmit="guardarProdutoAdmin(event)">
+          <input type="hidden" id="prodEditId" />
+          <div class="form-row">
+            <div>
+              <label for="prodReferencia">Referência *</label>
+              <input type="text" id="prodReferencia" required maxlength="30" />
+            </div>
+            <div>
+              <label for="prodNome">Nome do Artigo *</label>
+              <input type="text" id="prodNome" required maxlength="120" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label for="prodCategoriaId">Categoria *</label>
+              <select id="prodCategoriaId" required></select>
+            </div>
+            <div>
+              <label for="prodFornecedorId">Fornecedor *</label>
+              <select id="prodFornecedorId" required></select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label for="prodPrecoAquisicao">Custo Aquisição (€) *</label>
+              <input type="number" id="prodPrecoAquisicao" step="0.01" min="0" required />
+            </div>
+            <div>
+              <label for="prodPrecoGrosso">Preço Grosso (€) *</label>
+              <input type="number" id="prodPrecoGrosso" step="0.01" min="0.01" required />
+            </div>
+            <div>
+              <label for="prodPrecoRetalho">Preço Retalho (€) *</label>
+              <input type="number" id="prodPrecoRetalho" step="0.01" min="0.01" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label for="prodPesoGramas">Peso (gramas) *</label>
+              <input type="number" id="prodPesoGramas" min="1" max="30000" value="250" required />
+            </div>
+            <div>
+              <label for="prodStockAtual">Stock Inicial *</label>
+              <input type="number" id="prodStockAtual" min="0" value="0" required />
+            </div>
+            <div>
+              <label for="prodStockMinimo">Stock Mínimo *</label>
+              <input type="number" id="prodStockMinimo" min="0" value="5" required />
+            </div>
+          </div>
+
+          <div style="margin-bottom:0.75rem;">
+            <label for="prodImagemFicheiro">Fotografia do Artigo (opcional — aplica marca d'água)</label>
+            <input type="file" id="prodImagemFicheiro" accept=".jpg,.jpeg,.png,.webp" />
+          </div>
+
+          <div style="margin-bottom:0.75rem;">
+            <label style="display:flex; align-items:center; cursor:pointer;">
+              <input type="checkbox" id="prodPermitePersonalizacao" checked />
+              <span>Permite personalização (+20% na loja online)</span>
+            </label>
+          </div>
+
+          <button type="submit" id="btnGuardarProduto" class="btn">Guardar Produto</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Gestão de Fornecedores e Clientes -->
+    <div class="grid-2">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+          <h2 id="tituloFormFornecedor" style="margin:0;">Novo Fornecedor</h2>
+          <button type="button" id="btnCancelarEdicaoFornecedor" class="btn btn-sm btn-secondary hidden" onclick="limparFormFornecedor()">Cancelar Edição</button>
+        </div>
+        <form id="formFornecedorAdmin" onsubmit="guardarFornecedorAdmin(event)">
+          <input type="hidden" id="fornEditId" />
+          <div class="form-row">
+            <div>
+              <label for="fornNome">Nome do Fornecedor *</label>
+              <input type="text" id="fornNome" required maxlength="120" />
+            </div>
+            <div>
+              <label for="fornNif">NIF (opcional)</label>
+              <input type="text" id="fornNif" maxlength="9" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="fornTelefone">Telefone (opcional)</label>
+              <input type="text" id="fornTelefone" maxlength="20" />
+            </div>
+            <div>
+              <label for="fornEmail">E-mail (opcional)</label>
+              <input type="email" id="fornEmail" maxlength="150" />
+            </div>
+          </div>
+          <button type="submit" id="btnGuardarFornecedor" class="btn">Guardar Fornecedor</button>
+        </form>
+
+        <div class="table-wrap" style="margin-top:1rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome / NIF</th>
+                <th>Contactos</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyFornecedoresAdmin"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+          <h2 id="tituloFormCliente" style="margin:0;">Novo Cliente</h2>
+          <button type="button" id="btnCancelarEdicaoCliente" class="btn btn-sm btn-secondary hidden" onclick="limparFormCliente()">Cancelar Edição</button>
+        </div>
+        <form id="formClienteAdmin" onsubmit="guardarClienteAdmin(event)">
+          <input type="hidden" id="cliEditId" />
+          <div class="form-row">
+            <div>
+              <label for="cliNome">Nome do Cliente *</label>
+              <input type="text" id="cliNome" required maxlength="120" />
+            </div>
+            <div>
+              <label for="cliNif">NIF (opcional)</label>
+              <input type="text" id="cliNif" maxlength="9" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="cliTelefone">Telefone (opcional)</label>
+              <input type="text" id="cliTelefone" maxlength="20" />
+            </div>
+            <div>
+              <label for="cliEmail">E-mail (opcional)</label>
+              <input type="email" id="cliEmail" maxlength="150" />
+            </div>
+          </div>
+          <div style="margin-bottom:0.75rem;">
+            <label style="display:flex; align-items:center; cursor:pointer;">
+              <input type="checkbox" id="cliRevendedor" />
+              <span>Cliente Revendedor (Preços de Grosso)</span>
+            </label>
+          </div>
+          <button type="submit" id="btnGuardarCliente" class="btn">Guardar Cliente</button>
+        </form>
+
+        <div class="table-wrap" style="margin-top:1rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome / NIF</th>
+                <th>Contactos</th>
+                <th>Perfil</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyClientesAdmin"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inventário Detalhado Admin -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+        <h2 style="margin:0;">Inventário Detalhado (Custos, Margens, Fotos e Edição)</h2>
+        <button class="btn btn-sm btn-secondary" onclick="carregarInventarioAdmin()">Atualizar Inventário</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Foto</th>
+              <th>Ref.</th>
+              <th>Artigo</th>
+              <th>Categoria / Fornecedor</th>
+              <th>Custo Aq.</th>
+              <th>Grosso</th>
+              <th>Retalho</th>
+              <th>Margem</th>
+              <th>Stock</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyInventarioAdmin"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Relatórios e Histórico -->
     <div class="card">
       <h2>Exportações CSV &amp; Relatórios Financeiros (Exclusivo Admin)</h2>
       <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:1rem;">
@@ -547,47 +1068,40 @@
         </table>
       </div>
     </div>
-
-    <div class="card">
-      <h2>Inventário Detalhado (Custos e Margens)</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Ref.</th>
-              <th>Artigo</th>
-              <th>Fornecedor</th>
-              <th>Custo Aq.</th>
-              <th>Grosso</th>
-              <th>Retalho</th>
-              <th>Margem Retalho</th>
-              <th>Stock</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyInventarioAdmin"></tbody>
-        </table>
-      </div>
-    </div>
   </section>
 </main>
 
 <script>
   const API_BASE = '';
   let produtosCache = [];
+  let designsCache = [];
+  let categoriasCache = [];
+  let fornecedoresCache = [];
+  let clientesCache = [];
+  let inventarioAdminCache = [];
+
+  function renderImagemProtegida(url, alt, classeImg = '') {
+    if (!url) return '<span class="muted">Sem foto</span>';
+    return `
+      <div class="protected-img-box">
+        <img src="${url}" alt="${alt}" class="${classeImg}" draggable="false" />
+        <div class="protected-img-shield"></div>
+      </div>
+    `;
+  }
 
   function getAuth() {
-    const token = localStorage.getItem('jwt_token');
-    const perfil = localStorage.getItem('user_perfil');
-    const nome = localStorage.getItem('user_nome');
-    const email = localStorage.getItem('user_email');
-    return { token, perfil, nome, email };
+    return {
+      token: localStorage.getItem('jwt_token'),
+      perfil: localStorage.getItem('user_perfil'),
+      nome: localStorage.getItem('user_nome'),
+      email: localStorage.getItem('user_email')
+    };
   }
 
   function authHeaders(extra = {}) {
     const { token } = getAuth();
-    return token
-      ? { ...extra, 'Authorization': `Bearer ${token}` }
-      : { ...extra };
+    return token ? { ...extra, 'Authorization': `Bearer ${token}` } : { ...extra };
   }
 
   function mostrarAlerta(msg, erro = false) {
@@ -604,12 +1118,18 @@
     document.getElementById(tabId)?.classList.add('active');
     document.querySelector(`nav.tabs button[data-tab="${tabId}"]`)?.classList.add('active');
 
-    if (tabId === 'tab-equipa') {
+    if (tabId === 'tab-trabalhos') {
+      carregarTrabalhosPublicos();
+    } else if (tabId === 'tab-equipa') {
       carregarEncomendasEquipa();
       carregarSelectsEquipa();
     } else if (tabId === 'tab-admin') {
-      carregarHistoricoAdmin();
+      carregarGaleriaAdmin();
+      carregarCategoriasAdmin();
+      carregarFornecedoresAdmin();
+      carregarClientesAdmin();
       carregarInventarioAdmin();
+      carregarHistoricoAdmin();
     }
   }
 
@@ -657,10 +1177,7 @@
   }
 
   function terminarSessao() {
-    localStorage.removeItem('jwt_token');
-    localStorage.removeItem('user_perfil');
-    localStorage.removeItem('user_nome');
-    localStorage.removeItem('user_email');
+    localStorage.clear();
     atualizarEstadoUI();
     carregarProdutos();
     mudarTab('tab-loja');
@@ -721,6 +1238,7 @@
     mostrarAlerta('Conta registada com sucesso! Já podes iniciar sessão.');
   }
 
+  /* ================= CATÁLOGO, DESIGNS E TRABALHOS PÚBLICOS ================= */
   async function carregarProdutos() {
     const pesquisa = document.getElementById('filtroPesquisaLoja')?.value.trim() || '';
     const url = pesquisa ? `${API_BASE}/api/Produtos?pesquisa=${encodeURIComponent(pesquisa)}` : `${API_BASE}/api/Produtos`;
@@ -747,6 +1265,7 @@
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
+        <td>${renderImagemProtegida(p.imagemUrl, p.nome, 'thumb-artigo')}</td>
         <td><strong>${p.referencia}</strong></td>
         <td>${p.nome}</td>
         <td>${p.categoria || '-'}</td>
@@ -771,6 +1290,81 @@
     });
 
     atualizarEstadoPersonalizacaoForm();
+  }
+
+  async function carregarDesignsDisponiveis() {
+    const res = await fetch(`${API_BASE}/api/Galeria/designs`);
+    if (!res.ok) return;
+
+    designsCache = await res.json();
+    const grid = document.getElementById('gridDesignsCliente');
+    grid.innerHTML = '';
+
+    if (designsCache.length === 0) {
+      grid.innerHTML = '<span class="muted" style="grid-column:1/-1;">Ainda sem designs pré-definidos. Podes carregar a tua própria imagem!</span>';
+      return;
+    }
+
+    designsCache.forEach(d => {
+      const div = document.createElement('div');
+      div.className = 'design-option';
+      div.onclick = () => selecionarDesignCatalogo(d.imagemUrl, div);
+      div.innerHTML = `
+        <img src="${d.imagemUrl}" alt="${d.titulo}" draggable="false" />
+        <div style="font-size:0.75rem; font-weight:600; margin-top:0.2rem;">${d.titulo}</div>
+      `;
+      grid.appendChild(div);
+    });
+  }
+
+  function selecionarDesignCatalogo(url, elemento) {
+    document.querySelectorAll('.design-option').forEach(el => el.classList.remove('selected'));
+    elemento.classList.add('selected');
+    document.getElementById('encDesignSelecionadoUrl').value = url;
+  }
+
+  function alternarModoArteCliente() {
+    const modo = document.querySelector('input[name="tipoArteCliente"]:checked')?.value;
+    const blocoCat = document.getElementById('modoDesignCatalogo');
+    const blocoUp = document.getElementById('modoDesignUpload');
+
+    if (modo === 'upload') {
+      blocoCat.classList.add('hidden');
+      blocoUp.classList.remove('hidden');
+    } else {
+      blocoCat.classList.remove('hidden');
+      blocoUp.classList.add('hidden');
+    }
+  }
+
+  async function carregarTrabalhosPublicos() {
+    const res = await fetch(`${API_BASE}/api/Galeria/trabalhos`);
+    if (!res.ok) return;
+
+    const lista = await res.json();
+    const grid = document.getElementById('gridTrabalhosPublicos');
+    grid.innerHTML = '';
+
+    if (lista.length === 0) {
+      grid.innerHTML = '<p class="muted">Brevemente publicaremos aqui os nossos trabalhos concluídos.</p>';
+      return;
+    }
+
+    lista.forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'galeria-card';
+      card.innerHTML = `
+        ${renderImagemProtegida(t.imagemUrl, t.titulo)}
+        <div class="galeria-card-body">
+          <div>
+            <strong>${t.titulo}</strong>
+            ${t.descricao ? `<p class="muted" style="margin:0.25rem 0 0;">${t.descricao}</p>` : ''}
+          </div>
+          <span class="muted">${new Date(t.dataPublicacaoUtc).toLocaleDateString('pt-PT')}</span>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
   }
 
   function selecionarProdutoEncomenda(produtoId) {
@@ -800,8 +1394,12 @@
   function toggleCamposArte() {
     const checked = document.getElementById('encPersonalizado').checked;
     const campos = document.getElementById('camposArte');
-    if (checked) campos.classList.remove('hidden');
-    else campos.classList.add('hidden');
+    if (checked) {
+      campos.classList.remove('hidden');
+      alternarModoArteCliente();
+    } else {
+      campos.classList.add('hidden');
+    }
   }
 
   async function submeterEncomenda(e) {
@@ -819,23 +1417,30 @@
 
       let chaveFicheiroArte = null;
       const fileInput = document.getElementById('encFicheiroArte');
+      const modoArte = document.querySelector('input[name="tipoArteCliente"]:checked')?.value;
 
-      if (comDesignPersonalizado && fileInput.files && fileInput.files.length > 0) {
-        const formData = new FormData();
-        formData.append('ficheiro', fileInput.files[0]);
+      if (comDesignPersonalizado) {
+        if (modoArte === 'upload' && fileInput.files && fileInput.files.length > 0) {
+          const formData = new FormData();
+          formData.append('ficheiro', fileInput.files[0]);
 
-        const upRes = await fetch(`${API_BASE}/api/Encomendas/upload-arte`, {
-          method: 'POST',
-          body: formData
-        });
+          const upRes = await fetch(`${API_BASE}/api/Encomendas/upload-arte`, {
+            method: 'POST',
+            body: formData
+          });
 
-        const upData = await upRes.json();
-        if (!upRes.ok) {
-          mostrarAlerta(upData.mensagem || 'Erro ao carregar ficheiro de arte.', true);
-          return;
+          const upData = await upRes.json();
+          if (!upRes.ok) {
+            mostrarAlerta(upData.mensagem || 'Erro ao carregar ficheiro de arte.', true);
+            return;
+          }
+          chaveFicheiroArte = upData.chaveFicheiroArte;
+        } else if (modoArte === 'catalogo') {
+          chaveFicheiroArte = document.getElementById('encDesignSelecionadoUrl').value || null;
         }
-        chaveFicheiroArte = upData.chaveFicheiroArte;
       }
+
+      const levantamentoEmMao = document.getElementById('encLevantamentoMao').checked;
 
       const payload = {
         nomeCliente: document.getElementById('encNomeCliente').value.trim(),
@@ -844,6 +1449,7 @@
         moradaEnvio: document.getElementById('encMorada').value.trim(),
         codigoPostal: document.getElementById('encCodigoPostal').value.trim(),
         canalOrigem: 'SiteProprio',
+        levantamentoEmMao,
         itens: [
           {
             produtoId,
@@ -874,7 +1480,7 @@
         <strong>ID da Encomenda:</strong> <code>${data.encomendaId}</code><br>
         <strong>Subtotal Artigos:</strong> ${Number(data.subtotalArtigos).toFixed(2)} €<br>
         <strong>Acréscimo Personalização (+20%):</strong> ${Number(data.acrescimoPersonalizacao).toFixed(2)} €<br>
-        <strong>Portes CTT:</strong> ${Number(data.portesCtt).toFixed(2)} €<br>
+        <strong>Portes CTT:</strong> ${Number(data.portesCtt).toFixed(2)} € ${levantamentoEmMao ? '<span class="badge badge-ok">Recolha no Atelier</span>' : ''}<br>
         <strong>Total Encomenda:</strong> ${Number(data.totalEncomenda).toFixed(2)} €<br>
         <strong>Sinal MB WAY (50% a pagar em 48h):</strong> <strong>${Number(data.valorSinal50).toFixed(2)} €</strong><br>
         <p class="muted" style="margin:0.5rem 0;">${data.instrucoesMbWay}</p>
@@ -914,12 +1520,24 @@
       ? `<button class="btn btn-sm" style="margin-top:0.5rem;" onclick="notificarSinalPago('${data.id}')">Já paguei o sinal de ${Number(data.valorSinal50).toFixed(2)} € por MB WAY</button>`
       : '';
 
+    const cttHtml = data.codigoRastreioCtt
+      ? `<br><strong>Registo CTT:</strong> <code>${data.codigoRastreioCtt}</code> — <a href="https://appserver.ctt.pt/CustomerArea/PublicArea_Detail?ObjectCodeInput=${encodeURIComponent(data.codigoRastreioCtt)}&SearchInput=${encodeURIComponent(data.codigoRastreioCtt)}" target="_blank" rel="noopener">Seguir Envio nos CTT</a>`
+      : '';
+
+    const prazoHtml = data.estado === 'AguardaSinal50' || data.estado === 'SinalPagoAguardaValidacao'
+      ? `<br><strong>Expira em:</strong> ${new Date(data.expiraEmUtc).toLocaleString('pt-PT')}`
+      : '';
+
+    const entregaHtml = Number(data.portesCtt) === 0
+      ? '<span class="badge badge-ok">Recolha no Atelier (0,00 €)</span>'
+      : `Portes CTT: ${Number(data.portesCtt).toFixed(2)} €`;
+
     box.innerHTML = `
       <div style="padding:0.75rem; background:#f8fafc; border:1px solid var(--border); border-radius:6px; margin-top:0.5rem;">
         <strong>Cliente:</strong> ${data.nomeCliente}<br>
-        <strong>Estado:</strong> <span class="badge badge-info">${data.estado}</span><br>
+        <strong>Estado:</strong> <span class="badge badge-info">${data.estado}</span>${cttHtml}<br>
         <strong>Total:</strong> ${Number(data.totalEncomenda).toFixed(2)} € | <strong>Sinal 50%:</strong> ${Number(data.valorSinal50).toFixed(2)} €<br>
-        <strong>Expira em:</strong> ${new Date(data.expiraEmUtc).toLocaleString('pt-PT')}
+        <strong>Entrega:</strong> ${entregaHtml}${prazoHtml}
         <ul style="margin:0.4rem 0;">${itensHtml}</ul>
         ${botaoSinal}
       </div>
@@ -973,6 +1591,14 @@
         acoes += `<button class="btn btn-sm btn-danger" onclick="acaoEncomendaEquipa('${e.id}', 'cancelar')">Cancelar</button>`;
       }
 
+      const cttBadge = e.codigoRastreioCtt
+        ? `<br><span class="muted">CTT: <strong>${e.codigoRastreioCtt}</strong></span>`
+        : '';
+
+      const portesInfo = Number(e.portesCtt) === 0
+        ? '<span class="badge badge-ok">Recolha Atelier</span>'
+        : `<span class="muted">Portes: ${Number(e.portesCtt).toFixed(2)} €</span>`;
+
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td>
@@ -988,11 +1614,12 @@
         <td>
           Total: <strong>${Number(e.totalEncomenda).toFixed(2)} €</strong><br>
           Sinal 50%: <strong>${Number(e.valorSinal50).toFixed(2)} €</strong><br>
-          <span class="muted">Portes: ${Number(e.portesCtt).toFixed(2)} €</span>
+          ${portesInfo}
         </td>
         <td>
           <span class="badge badge-info">${e.estado}</span>
           ${e.validadaPorUtilizador ? `<br><span class="muted">Por: ${e.validadaPorUtilizador}</span>` : ''}
+          ${cttBadge}
         </td>
         <td class="actions-cell">${acoes || '-'}</td>
       `;
@@ -1002,9 +1629,18 @@
 
   async function acaoEncomendaEquipa(id, acao) {
     if (acao === 'cancelar' && !confirm('Cancelar esta encomenda e devolver as unidades ao stock?')) return;
-    if (acao === 'concluir' && !confirm('Marcar encomenda como enviada e registar no histórico de vendas?')) return;
 
-    const res = await fetch(`${API_BASE}/api/Encomendas/${encodeURIComponent(id)}/${acao}`, {
+    let url = `${API_BASE}/api/Encomendas/${encodeURIComponent(id)}/${acao}`;
+
+    if (acao === 'concluir') {
+      const codigoCtt = prompt('Código de registo CTT (opcional — ex: RR123456789PT).\nDeixa em branco se for recolha no Atelier:');
+      if (codigoCtt === null) return;
+      if (codigoCtt.trim() !== '') {
+        url += `?codigoRastreioCtt=${encodeURIComponent(codigoCtt.trim())}`;
+      }
+    }
+
+    const res = await fetch(url, {
       method: 'POST',
       headers: authHeaders()
     });
@@ -1026,10 +1662,8 @@
     selRep.innerHTML = '';
 
     produtosCache.forEach(p => {
-      const opt1 = new Option(`${p.referencia} — ${p.nome} (Stock: ${p.stockAtual})`, p.id);
-      const opt2 = new Option(`${p.referencia} — ${p.nome} (Stock: ${p.stockAtual})`, p.id);
-      selVenda.add(opt1);
-      selRep.add(opt2);
+      selVenda.add(new Option(`${p.referencia} — ${p.nome} (Stock: ${p.stockAtual})`, p.id));
+      selRep.add(new Option(`${p.referencia} — ${p.nome} (Stock: ${p.stockAtual})`, p.id));
     });
 
     const [resClientes, resForn] = await Promise.all([
@@ -1108,7 +1742,581 @@
     await carregarSelectsEquipa();
   }
 
-  /* ================= ADMINISTRAÇÃO & RELATÓRIOS ================= */
+  /* ================= ADMINISTRAÇÃO: GALERIA (DESIGNS & TRABALHOS) ================= */
+  async function carregarGaleriaAdmin() {
+    const [resDesigns, resTrabalhos] = await Promise.all([
+      fetch(`${API_BASE}/api/Galeria/designs`),
+      fetch(`${API_BASE}/api/Galeria/trabalhos`)
+    ]);
+
+    if (resDesigns.ok) {
+      const designs = await resDesigns.json();
+      const gridD = document.getElementById('gridDesignsAdmin');
+      gridD.innerHTML = '';
+      designs.forEach(d => {
+        const div = document.createElement('div');
+        div.className = 'galeria-card';
+        div.innerHTML = `
+          ${renderImagemProtegida(d.imagemUrl, d.titulo)}
+          <div class="galeria-card-body">
+            <div>
+              <strong>${d.titulo}</strong>
+              ${d.categoria ? `<br><span class="muted">${d.categoria}</span>` : ''}
+            </div>
+            <button class="btn btn-sm btn-danger" onclick="eliminarDesignAdmin(${d.id})">Apagar</button>
+          </div>
+        `;
+        gridD.appendChild(div);
+      });
+    }
+
+    if (resTrabalhos.ok) {
+      const trabalhos = await resTrabalhos.json();
+      const gridT = document.getElementById('gridTrabalhosAdmin');
+      gridT.innerHTML = '';
+      trabalhos.forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'galeria-card';
+        div.innerHTML = `
+          ${renderImagemProtegida(t.imagemUrl, t.titulo)}
+          <div class="galeria-card-body">
+            <div>
+              <strong>${t.titulo}</strong>
+              ${t.descricao ? `<br><span class="muted">${t.descricao}</span>` : ''}
+            </div>
+            <button class="btn btn-sm btn-danger" onclick="eliminarTrabalhoAdmin(${t.id})">Apagar</button>
+          </div>
+        `;
+        gridT.appendChild(div);
+      });
+    }
+  }
+
+  async function carregarNovoDesignAdmin(e) {
+    e.preventDefault();
+    const formData = new FormData();
+    formData.append('titulo', document.getElementById('designTitulo').value.trim());
+    formData.append('categoria', document.getElementById('designCategoria').value.trim());
+    formData.append('ficheiro', document.getElementById('designFicheiro').files[0]);
+
+    const res = await fetch(`${API_BASE}/api/Galeria/designs`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: formData
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      mostrarAlerta(err.mensagem || 'Erro ao carregar design.', true);
+      return;
+    }
+
+    e.target.reset();
+    await carregarGaleriaAdmin();
+    await carregarDesignsDisponiveis();
+    mostrarAlerta('Design carregado com marca d\'água!');
+  }
+
+  async function eliminarDesignAdmin(id) {
+    if (!confirm('Apagar este design do catálogo de personalizações?')) return;
+    const res = await fetch(`${API_BASE}/api/Galeria/designs/${id}`, {
+      method: 'DELETE',
+      headers: authHeaders()
+    });
+    if (res.ok) {
+      await carregarGaleriaAdmin();
+      await carregarDesignsDisponiveis();
+      mostrarAlerta('Design removido.');
+    }
+  }
+
+  async function carregarNovoTrabalhoAdmin(e) {
+    e.preventDefault();
+    const formData = new FormData();
+    formData.append('titulo', document.getElementById('trabalhoTitulo').value.trim());
+    formData.append('descricao', document.getElementById('trabalhoDescricao').value.trim());
+    formData.append('ficheiro', document.getElementById('trabalhoFicheiro').files[0]);
+
+    const res = await fetch(`${API_BASE}/api/Galeria/trabalhos`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: formData
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      mostrarAlerta(err.mensagem || 'Erro ao publicar trabalho.', true);
+      return;
+    }
+
+    e.target.reset();
+    await carregarGaleriaAdmin();
+    await carregarTrabalhosPublicos();
+    mostrarAlerta('Trabalho publicado com marca d\'água!');
+  }
+
+  async function eliminarTrabalhoAdmin(id) {
+    if (!confirm('Apagar este trabalho concluído do portfólio?')) return;
+    const res = await fetch(`${API_BASE}/api/Galeria/trabalhos/${id}`, {
+      method: 'DELETE',
+      headers: authHeaders()
+    });
+    if (res.ok) {
+      await carregarGaleriaAdmin();
+      await carregarTrabalhosPublicos();
+      mostrarAlerta('Trabalho removido.');
+    }
+  }
+
+  /* ================= ADMINISTRAÇÃO: CATEGORIAS & PRODUTOS ================= */
+  async function carregarCategoriasAdmin() {
+    const res = await fetch(`${API_BASE}/api/Categorias`, { headers: authHeaders() });
+    if (!res.ok) return;
+
+    categoriasCache = await res.json();
+    const tbody = document.getElementById('tbodyCategoriasAdmin');
+    const selProdCat = document.getElementById('prodCategoriaId');
+
+    tbody.innerHTML = '';
+    selProdCat.innerHTML = '';
+
+    categoriasCache.forEach(c => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${c.nome}</strong></td>
+        <td>${c.descricao || '-'}</td>
+        <td>${c.ativa ? '<span class="badge badge-ok">Ativa</span>' : '<span class="badge badge-danger">Inativa</span>'}</td>
+        <td class="actions-cell">
+          <button type="button" class="btn btn-sm btn-secondary" onclick="prepararEdicaoCategoria(${c.id})">Editar</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="eliminarCategoriaAdmin(${c.id}, '${c.nome.replace(/'/g, "\\'")}')">Apagar</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+
+      if (c.ativa) selProdCat.add(new Option(c.nome, c.id));
+    });
+  }
+
+  function prepararEdicaoCategoria(id) {
+    const cat = categoriasCache.find(c => c.id === id);
+    if (!cat) return;
+
+    document.getElementById('catEditId').value = cat.id;
+    document.getElementById('catNome').value = cat.nome;
+    document.getElementById('catDescricao').value = cat.descricao || '';
+    document.getElementById('catAtiva').checked = Boolean(cat.ativa);
+
+    document.getElementById('tituloFormCategoria').textContent = `Editar Categoria (#${cat.id})`;
+    document.getElementById('btnGuardarCategoria').textContent = 'Atualizar Categoria';
+    document.getElementById('btnCancelarEdicaoCategoria').classList.remove('hidden');
+  }
+
+  function limparFormCategoria() {
+    document.getElementById('formCategoriaAdmin').reset();
+    document.getElementById('catEditId').value = '';
+    document.getElementById('catAtiva').checked = true;
+    document.getElementById('tituloFormCategoria').textContent = 'Nova Categoria';
+    document.getElementById('btnGuardarCategoria').textContent = 'Guardar Categoria';
+    document.getElementById('btnCancelarEdicaoCategoria').classList.add('hidden');
+  }
+
+  async function guardarCategoriaAdmin(e) {
+    e.preventDefault();
+    const editId = document.getElementById('catEditId').value;
+    const payload = {
+      id: editId ? Number(editId) : 0,
+      nome: document.getElementById('catNome').value.trim(),
+      descricao: document.getElementById('catDescricao').value.trim() || null,
+      ativa: document.getElementById('catAtiva').checked
+    };
+
+    const url = editId ? `${API_BASE}/api/Categorias/${editId}` : `${API_BASE}/api/Categorias`;
+    const method = editId ? 'PUT' : 'POST';
+
+    const res = await fetch(url, {
+      method,
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      mostrarAlerta(err.mensagem || 'Erro ao guardar categoria.', true);
+      return;
+    }
+
+    limparFormCategoria();
+    await carregarCategoriasAdmin();
+    await carregarProdutos();
+    mostrarAlerta(editId ? 'Categoria atualizada.' : 'Categoria criada.');
+  }
+
+  async function eliminarCategoriaAdmin(id, nome) {
+    if (!confirm(`Apagar a categoria "${nome}"?`)) return;
+    const res = await fetch(`${API_BASE}/api/Categorias/${id}`, {
+      method: 'DELETE',
+      headers: authHeaders()
+    });
+    if (!res.ok) {
+      mostrarAlerta('Não foi possível apagar a categoria.', true);
+      return;
+    }
+    await carregarCategoriasAdmin();
+    mostrarAlerta('Categoria eliminada.');
+  }
+
+  /* ================= ADMINISTRAÇÃO: FORNECEDORES & CLIENTES ================= */
+  async function carregarFornecedoresAdmin() {
+    const res = await fetch(`${API_BASE}/api/Fornecedores`, { headers: authHeaders() });
+    if (!res.ok) return;
+
+    fornecedoresCache = await res.json();
+    const selForn = document.getElementById('prodFornecedorId');
+    const tbody = document.getElementById('tbodyFornecedoresAdmin');
+
+    selForn.innerHTML = '';
+    tbody.innerHTML = '';
+
+    fornecedoresCache.forEach(f => {
+      selForn.add(new Option(f.nome, f.id));
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${f.nome}</strong>${f.nif ? `<br><span class="muted">NIF: ${f.nif}</span>` : ''}</td>
+        <td>${f.telefone ? `Tel: ${f.telefone}<br>` : ''}<span class="muted">${f.email || '-'}</span></td>
+        <td class="actions-cell">
+          <button type="button" class="btn btn-sm btn-secondary" onclick="prepararEdicaoFornecedor(${f.id})">Editar</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="eliminarFornecedorAdmin(${f.id}, '${f.nome.replace(/'/g, "\\'")}')">Apagar</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function prepararEdicaoFornecedor(id) {
+    const f = fornecedoresCache.find(x => x.id === id);
+    if (!f) return;
+
+    document.getElementById('fornEditId').value = f.id;
+    document.getElementById('fornNome').value = f.nome;
+    document.getElementById('fornNif').value = f.nif || '';
+    document.getElementById('fornTelefone').value = f.telefone || '';
+    document.getElementById('fornEmail').value = f.email || '';
+
+    document.getElementById('tituloFormFornecedor').textContent = `Editar Fornecedor (#${f.id})`;
+    document.getElementById('btnGuardarFornecedor').textContent = 'Atualizar Fornecedor';
+    document.getElementById('btnCancelarEdicaoFornecedor').classList.remove('hidden');
+  }
+
+  function limparFormFornecedor() {
+    document.getElementById('formFornecedorAdmin').reset();
+    document.getElementById('fornEditId').value = '';
+    document.getElementById('tituloFormFornecedor').textContent = 'Novo Fornecedor';
+    document.getElementById('btnGuardarFornecedor').textContent = 'Guardar Fornecedor';
+    document.getElementById('btnCancelarEdicaoFornecedor').classList.add('hidden');
+  }
+
+  async function guardarFornecedorAdmin(e) {
+    e.preventDefault();
+    const editId = document.getElementById('fornEditId').value;
+    const payload = {
+      id: editId ? Number(editId) : 0,
+      nome: document.getElementById('fornNome').value.trim(),
+      nif: document.getElementById('fornNif').value.trim() || null,
+      telefone: document.getElementById('fornTelefone').value.trim() || null,
+      email: document.getElementById('fornEmail').value.trim() || null
+    };
+
+    const url = editId ? `${API_BASE}/api/Fornecedores/${editId}` : `${API_BASE}/api/Fornecedores`;
+    const method = editId ? 'PUT' : 'POST';
+
+    const res = await fetch(url, {
+      method,
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      mostrarAlerta('Erro ao guardar fornecedor.', true);
+      return;
+    }
+
+    limparFormFornecedor();
+    await carregarFornecedoresAdmin();
+    mostrarAlerta(editId ? 'Fornecedor atualizado.' : 'Fornecedor registado.');
+  }
+
+  async function eliminarFornecedorAdmin(id, nome) {
+    if (!confirm(`Apagar o fornecedor "${nome}"?`)) return;
+    const res = await fetch(`${API_BASE}/api/Fornecedores/${id}`, {
+      method: 'DELETE',
+      headers: authHeaders()
+    });
+    if (res.ok) {
+      await carregarFornecedoresAdmin();
+      mostrarAlerta('Fornecedor eliminado.');
+    }
+  }
+
+  async function carregarClientesAdmin() {
+    const res = await fetch(`${API_BASE}/api/Clientes`, { headers: authHeaders() });
+    if (!res.ok) return;
+
+    clientesCache = await res.json();
+    const tbody = document.getElementById('tbodyClientesAdmin');
+    tbody.innerHTML = '';
+
+    clientesCache.forEach(c => {
+      const perfilBadge = c.revendedor
+        ? '<span class="badge badge-info">Revendedor</span>'
+        : '<span class="badge">Particular</span>';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${c.nome}</strong>${c.nif ? `<br><span class="muted">NIF: ${c.nif}</span>` : ''}</td>
+        <td>${c.telefone ? `Tel: ${c.telefone}<br>` : ''}<span class="muted">${c.email || '-'}</span></td>
+        <td>${perfilBadge}</td>
+        <td class="actions-cell">
+          <button type="button" class="btn btn-sm btn-secondary" onclick="prepararEdicaoCliente(${c.id})">Editar</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="eliminarClienteAdmin(${c.id}, '${c.nome.replace(/'/g, "\\'")}')">Apagar</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function prepararEdicaoCliente(id) {
+    const c = clientesCache.find(x => x.id === id);
+    if (!c) return;
+
+    document.getElementById('cliEditId').value = c.id;
+    document.getElementById('cliNome').value = c.nome;
+    document.getElementById('cliNif').value = c.nif || '';
+    document.getElementById('cliTelefone').value = c.telefone || '';
+    document.getElementById('cliEmail').value = c.email || '';
+    document.getElementById('cliRevendedor').checked = Boolean(c.revendedor);
+
+    document.getElementById('tituloFormCliente').textContent = `Editar Cliente (#${c.id})`;
+    document.getElementById('btnGuardarCliente').textContent = 'Atualizar Cliente';
+    document.getElementById('btnCancelarEdicaoCliente').classList.remove('hidden');
+  }
+
+  function limparFormCliente() {
+    document.getElementById('formClienteAdmin').reset();
+    document.getElementById('cliEditId').value = '';
+    document.getElementById('cliRevendedor').checked = false;
+    document.getElementById('tituloFormCliente').textContent = 'Novo Cliente';
+    document.getElementById('btnGuardarCliente').textContent = 'Guardar Cliente';
+    document.getElementById('btnCancelarEdicaoCliente').classList.add('hidden');
+  }
+
+  async function guardarClienteAdmin(e) {
+    e.preventDefault();
+    const editId = document.getElementById('cliEditId').value;
+    const payload = {
+      id: editId ? Number(editId) : 0,
+      nome: document.getElementById('cliNome').value.trim(),
+      nif: document.getElementById('cliNif').value.trim() || null,
+      telefone: document.getElementById('cliTelefone').value.trim() || null,
+      email: document.getElementById('cliEmail').value.trim() || null,
+      revendedor: document.getElementById('cliRevendedor').checked
+    };
+
+    const url = editId ? `${API_BASE}/api/Clientes/${editId}` : `${API_BASE}/api/Clientes`;
+    const method = editId ? 'PUT' : 'POST';
+
+    const res = await fetch(url, {
+      method,
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      mostrarAlerta('Erro ao guardar cliente.', true);
+      return;
+    }
+
+    limparFormCliente();
+    await carregarClientesAdmin();
+    mostrarAlerta(editId ? 'Cliente atualizado.' : 'Cliente registado.');
+  }
+
+  async function eliminarClienteAdmin(id, nome) {
+    if (!confirm(`Apagar o cliente "${nome}"?`)) return;
+    const res = await fetch(`${API_BASE}/api/Clientes/${id}`, {
+      method: 'DELETE',
+      headers: authHeaders()
+    });
+    if (res.ok) {
+      await carregarClientesAdmin();
+      mostrarAlerta('Cliente eliminado.');
+    }
+  }
+
+  /* ================= ADMINISTRAÇÃO: INVENTÁRIO & PRODUTOS ================= */
+  async function carregarInventarioAdmin() {
+    const res = await fetch(`${API_BASE}/api/Produtos`, { headers: authHeaders() });
+    if (!res.ok) return;
+
+    inventarioAdminCache = await res.json();
+    const tbody = document.getElementById('tbodyInventarioAdmin');
+    tbody.innerHTML = '';
+
+    inventarioAdminCache.forEach(p => {
+      const stockBadge = p.abaixoDoMinimo
+        ? `<span class="badge badge-danger">${p.stockAtual} / min ${p.stockMinimo}</span>`
+        : `<span class="badge badge-ok">${p.stockAtual} / min ${p.stockMinimo}</span>`;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${renderImagemProtegida(p.imagemUrl, p.nome, 'thumb-artigo')}</td>
+        <td><strong>${p.referencia}</strong></td>
+        <td>${p.nome}</td>
+        <td>${p.categoria || '-'}<br><span class="muted">${p.fornecedor || '-'}</span></td>
+        <td>${Number(p.precoAquisicao).toFixed(2)} €</td>
+        <td>${Number(p.precoGrosso).toFixed(2)} €</td>
+        <td>${Number(p.precoRetalho).toFixed(2)} €</td>
+        <td>${Number(p.margemRetalho).toFixed(2)} € (${Number(p.percentagemLucroRetalho).toFixed(1)}%)</td>
+        <td>${stockBadge}</td>
+        <td class="actions-cell">
+          <button type="button" class="btn btn-sm btn-secondary" onclick="prepararEdicaoProduto(${p.id})">Editar</button>
+          <button type="button" class="btn btn-sm btn-danger" onclick="eliminarProdutoAdmin(${p.id}, '${p.nome.replace(/'/g, "\\'")}')">Apagar</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function prepararEdicaoProduto(id) {
+    const res = await fetch(`${API_BASE}/api/Produtos/${id}`, { headers: authHeaders() });
+    if (!res.ok) return;
+
+    const p = await res.json();
+
+    document.getElementById('prodEditId').value = p.id;
+    const inputRef = document.getElementById('prodReferencia');
+    inputRef.value = p.referencia;
+    inputRef.disabled = true;
+
+    document.getElementById('prodNome').value = p.nome;
+    document.getElementById('prodCategoriaId').value = String(p.categoriaId);
+    document.getElementById('prodFornecedorId').value = String(p.fornecedorId);
+    document.getElementById('prodPrecoAquisicao').value = p.precoAquisicao;
+    document.getElementById('prodPrecoGrosso').value = p.precoGrosso;
+    document.getElementById('prodPrecoRetalho').value = p.precoRetalho;
+    document.getElementById('prodPesoGramas').value = p.pesoGramas;
+
+    const inputStock = document.getElementById('prodStockAtual');
+    inputStock.value = p.stockAtual;
+    inputStock.disabled = true;
+
+    document.getElementById('prodStockMinimo').value = p.stockMinimo;
+    document.getElementById('prodPermitePersonalizacao').checked = Boolean(p.permitePersonalizacao);
+
+    document.getElementById('tituloFormProduto').textContent = `Editar Produto (${p.referencia})`;
+    document.getElementById('btnGuardarProduto').textContent = 'Atualizar Produto';
+    document.getElementById('btnCancelarEdicaoProduto').classList.remove('hidden');
+
+    document.getElementById('formProdutoAdmin').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function limparFormProduto() {
+    document.getElementById('formProdutoAdmin').reset();
+    document.getElementById('prodEditId').value = '';
+
+    const inputRef = document.getElementById('prodReferencia');
+    inputRef.disabled = false;
+
+    const inputStock = document.getElementById('prodStockAtual');
+    inputStock.disabled = false;
+    inputStock.value = '0';
+
+    document.getElementById('prodPesoGramas').value = '250';
+    document.getElementById('prodStockMinimo').value = '5';
+    document.getElementById('prodPermitePersonalizacao').checked = true;
+
+    document.getElementById('tituloFormProduto').textContent = 'Novo Produto';
+    document.getElementById('btnGuardarProduto').textContent = 'Guardar Produto';
+    document.getElementById('btnCancelarEdicaoProduto').classList.add('hidden');
+  }
+
+  async function guardarProdutoAdmin(e) {
+    e.preventDefault();
+    const editId = document.getElementById('prodEditId').value;
+
+    const basePayload = {
+      nome: document.getElementById('prodNome').value.trim(),
+      precoAquisicao: Number(document.getElementById('prodPrecoAquisicao').value),
+      precoGrosso: Number(document.getElementById('prodPrecoGrosso').value),
+      precoRetalho: Number(document.getElementById('prodPrecoRetalho').value),
+      pesoGramas: Number(document.getElementById('prodPesoGramas').value),
+      permitePersonalizacao: document.getElementById('prodPermitePersonalizacao').checked,
+      stockMinimo: Number(document.getElementById('prodStockMinimo').value),
+      categoriaId: Number(document.getElementById('prodCategoriaId').value),
+      fornecedorId: Number(document.getElementById('prodFornecedorId').value)
+    };
+
+    const payload = editId
+      ? basePayload
+      : {
+          ...basePayload,
+          referencia: document.getElementById('prodReferencia').value.trim().toUpperCase(),
+          stockAtual: Number(document.getElementById('prodStockAtual').value)
+        };
+
+    const url = editId ? `${API_BASE}/api/Produtos/${editId}` : `${API_BASE}/api/Produtos`;
+    const method = editId ? 'PUT' : 'POST';
+
+    const res = await fetch(url, {
+      method,
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      mostrarAlerta(err.mensagem || 'Erro ao guardar produto.', true);
+      return;
+    }
+
+    let produtoId = editId;
+    if (!produtoId) {
+      const criado = await res.json().catch(() => null);
+      produtoId = criado?.id;
+    }
+
+    // Se o Admin selecionou uma foto do artigo, envia-a para aplicar marca d'água
+    const fileInput = document.getElementById('prodImagemFicheiro');
+    if (produtoId && fileInput.files && fileInput.files.length > 0) {
+      const fd = new FormData();
+      fd.append('ficheiro', fileInput.files[0]);
+      await fetch(`${API_BASE}/api/Galeria/produtos/${produtoId}/imagem`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: fd
+      });
+    }
+
+    limparFormProduto();
+    await carregarInventarioAdmin();
+    await carregarProdutos();
+    mostrarAlerta(editId ? 'Produto atualizado com sucesso.' : 'Produto registado com sucesso.');
+  }
+
+  async function eliminarProdutoAdmin(id, nome) {
+    if (!confirm(`Apagar o produto "${nome}" do catálogo?`)) return;
+    const res = await fetch(`${API_BASE}/api/Produtos/${id}`, {
+      method: 'DELETE',
+      headers: authHeaders()
+    });
+    if (res.ok) {
+      await carregarInventarioAdmin();
+      await carregarProdutos();
+      mostrarAlerta('Produto eliminado.');
+    }
+  }
+
+  /* ================= ADMINISTRAÇÃO: HISTÓRICO & CSV ================= */
   async function carregarHistoricoAdmin() {
     const periodo = document.getElementById('filtroPeriodoHistorico').value;
     const url = periodo
@@ -1132,30 +2340,6 @@
         <td>${m.entidade}</td>
         <td>${m.variacaoStock > 0 ? '+' + m.variacaoStock : m.variacaoStock}</td>
         <td><strong>${Number(m.valorTotal).toFixed(2)} €</strong></td>
-      `;
-      tbody.appendChild(tr);
-    });
-  }
-
-  async function carregarInventarioAdmin() {
-    const res = await fetch(`${API_BASE}/api/Produtos`, { headers: authHeaders() });
-    if (!res.ok) return;
-
-    const lista = await res.json();
-    const tbody = document.getElementById('tbodyInventarioAdmin');
-    tbody.innerHTML = '';
-
-    lista.forEach(p => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><strong>${p.referencia}</strong></td>
-        <td>${p.nome}</td>
-        <td>${p.fornecedor || '-'}</td>
-        <td>${Number(p.precoAquisicao).toFixed(2)} €</td>
-        <td>${Number(p.precoGrosso).toFixed(2)} €</td>
-        <td>${Number(p.precoRetalho).toFixed(2)} €</td>
-        <td>${Number(p.margemRetalho).toFixed(2)} € (${Number(p.percentagemLucroRetalho).toFixed(1)}%)</td>
-        <td>${p.stockAtual} / min ${p.stockMinimo}</td>
       `;
       tbody.appendChild(tr);
     });
@@ -1187,6 +2371,8 @@
   // Arranque inicial
   atualizarEstadoUI();
   carregarProdutos();
+  carregarDesignsDisponiveis();
+  carregarTrabalhosPublicos();
 </script>
 </body>
 </html>

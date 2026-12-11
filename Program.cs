@@ -39,7 +39,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
             ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "GestaoStocksLojaApi",
-            ValidAudience = builder.Configuration["Jwt:Audience"] ?? "GestaoStocksLojaFrontend",
+            ValidAudience = builder.Configuration["Jwt:Audience"] ?? "GestaoStocksLojaClientes",
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
             ClockSkew = TimeSpan.FromMinutes(1)
         };
@@ -69,13 +69,21 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
-// Configurar CORS restrito para a origem da loja
-var origemLoja = builder.Configuration["Cors:OrigemPermitida"] ?? "http://localhost:5194";
+// Configurar CORS (suporta o array Cors:AllowedOrigins ou Cors:OrigemPermitida)
+var origensPermitidas = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
+if (origensPermitidas is null || origensPermitidas.Length == 0)
+{
+    var origemUnica = builder.Configuration["Cors:OrigemPermitida"];
+    origensPermitidas = !string.IsNullOrWhiteSpace(origemUnica)
+        ? [origemUnica]
+        : ["http://localhost:5000", "https://localhost:5001", "http://localhost:5194"];
+}
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("PoliticaLoja", policy =>
     {
-        policy.WithOrigins(origemLoja)
+        policy.WithOrigins(origensPermitidas)
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -130,14 +138,18 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-// Cria o utilizador Admin inicial (com e-mail e password de AdminInicial) se a tabela estiver vazia
+// Aplica migrações pendentes, preenche dados iniciais (categorias, fornecedor, 3 produtos) e cria o Admin inicial
 using (var scope = app.Services.CreateScope())
 {
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+    await DbSeeder.InicializarDadosAsync(db);
+
     var authService = scope.ServiceProvider.GetRequiredService<AuthService>();
     await authService.GarantirAdminInicialAsync();
 }
 
-// Servir ficheiros estáticos da pasta wwwroot (index.html e swagger-custom.css)
+// Servir ficheiros estáticos da pasta wwwroot (index.html, artes-clientes e swagger-custom.css)
 app.UseDefaultFiles();
 app.UseStaticFiles();
 

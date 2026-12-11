@@ -30,7 +30,7 @@ public class EncomendaService
             string.IsNullOrWhiteSpace(dto.EmailCliente) ||
             string.IsNullOrWhiteSpace(dto.MoradaEnvio) ||
             string.IsNullOrWhiteSpace(dto.CodigoPostal))
-            throw new ArgumentException("Preencha todos os dados obrigatórios do cliente e da entrega.");
+            throw new ArgumentException("Preencha todos os dados obrigatórios do cliente e da morada.");
 
         await using var transaction = await _context.Database.BeginTransactionAsync(ct);
 
@@ -108,7 +108,9 @@ public class EncomendaService
 
             encomenda.SubtotalArtigos = Math.Round(subtotalBase, 2, MidpointRounding.AwayFromZero);
             encomenda.AcrescimoPersonalizacao = Math.Round(totalAcrescimo, 2, MidpointRounding.AwayFromZero);
-            encomenda.PortesCtt = CalcularPortesCttPorPeso(pesoTotalGramas);
+            encomenda.PortesCtt = dto.LevantamentoEmMao
+                ? 0.00m
+                : CalcularPortesCttPorPeso(pesoTotalGramas);
             encomenda.TotalEncomenda = Math.Round(
                 encomenda.SubtotalArtigos + encomenda.AcrescimoPersonalizacao + encomenda.PortesCtt,
                 2,
@@ -123,8 +125,8 @@ public class EncomendaService
             await transaction.CommitAsync(ct);
 
             _logger.LogInformation(
-                "Encomenda {EncomendaId} criada (origem: {CanalOrigem}, total: {Total}€, sinal 50%: {Sinal}€).",
-                encomenda.Id, encomenda.CanalOrigem, encomenda.TotalEncomenda, encomenda.ValorSinal50);
+                "Encomenda {EncomendaId} criada (origem: {CanalOrigem}, recolha atelier: {RecolhaAtelier}, total: {Total}€, sinal 50%: {Sinal}€).",
+                encomenda.Id, encomenda.CanalOrigem, dto.LevantamentoEmMao, encomenda.TotalEncomenda, encomenda.ValorSinal50);
 
             var referenciaCurta = encomenda.Id.ToString("N")[..8].ToUpperInvariant();
             return new RespostaEncomendaCriadaDto(

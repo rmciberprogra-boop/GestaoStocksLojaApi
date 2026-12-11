@@ -17,7 +17,8 @@ public record CriarEncomendaLojaDto(
     string MoradaEnvio,
     string CodigoPostal,
     string? CanalOrigem,
-    List<ItemPedidoLojaDto> Itens
+    List<ItemPedidoLojaDto> Itens,
+    bool LevantamentoEmMao = false
 );
 
 public record RespostaEncomendaCriadaDto(
